@@ -50,6 +50,7 @@
         <input type="hidden" name="request_id" value="{{ $request_id }}">
         <input type="hidden" name="currency" value="{{ $currency }}">
         <input type="hidden" name="user_id" value="{{ $user_id }}">
+        <input type="hidden" name="plan_id" value="{{ $plan_id }}">
 
         @if($payment_for=="wallet")
         <button type="submit" class="btn btn-primary">Add Money To Wallet</button>

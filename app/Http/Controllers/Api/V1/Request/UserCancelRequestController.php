@@ -175,6 +175,7 @@ class UserCancelRequestController extends StripeController
     
         if ($driver) {
 
+            $driver->occupied_seats = 0;
             $driver->available = true;
             $driver->save();
             $driver->fresh();

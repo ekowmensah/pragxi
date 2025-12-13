@@ -390,7 +390,7 @@ export default {
                                         <td>{{ result.is_later ? result.converted_trip_start_time : result.converted_created_at }}</td> 
                                         <td>{{ result.user_detail ? result.user_detail.name: '----' }}</td>       
                                         <td>{{ result.driver_detail ? result.driver_detail.name: '----' }}</td>   
-                                        <td>{{ result.transport_type=="taxi" ? "Taxi" : "Delivery"}} {{ result.is_bid_ride ? $t('bidding') : '' }} - {{ result.vehicle_type_name }}</td> 
+                                        <td>{{ result.transport_type=="taxi" ? $t("taxi") : $t("delivery")}} {{ result.is_bid_ride ? $t('bidding') : '' }} - {{ result.vehicle_type_name }}</td> 
                                         <td>
                                             <BBadge :class="{
                                                 'text-uppercase': true,

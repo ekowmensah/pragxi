@@ -122,6 +122,30 @@ export default {
         paymongo_test_secret_key: props.settings.paymongo_test_secret_key ?? '',
         paymongo_live_secret_key: props.settings.paymongo_live_secret_key ?? '',
 
+        enable_airtel: props.settings.enable_airtel ?? false,
+        airtel_environment: props.settings.airtel_environment ?? '',
+        airtel_test_client_id: props.settings.airtel_test_client_id ?? '',
+        airtel_test_client_secret_key: props.settings.airtel_test_client_secret_key ?? '',
+        airtel_live_client_id: props.settings.airtel_live_client_id ?? '',
+        airtel_live_client_secret_key: props.settings.airtel_live_client_secret_key ?? '',
+
+        enable_paypal: props.settings.enable_paypal ?? false,
+        paypal_environment: props.settings.paypal_environment ?? '',
+        paypal_sandbox_client_id: props.settings.paypal_sandbox_client_id ?? '',
+        paypal_sandbox_client_secret: props.settings.paypal_sandbox_client_secret ?? '',
+        paypal_sandbox_app_id: props.settings.paypal_sandbox_app_id ?? '',
+        paypal_client_id: props.settings.paypal_client_id ?? '',
+        paypal_client_secret: props.settings.paypal_client_secret ?? '',
+        paypal_app_id: props.settings.paypal_app_id ?? '',
+        paypal_notify_url: props.settings.paypal_notify_url ?? '',
+
+
+        enable_fedapay: props.settings.enable_fedapay ?? false,
+        fedapay_environment: props.settings.fedapay_environment ?? '',
+        fedapay_test_secret_key: props.settings.fedapay_test_secret_key ?? '',
+        fedapay_live_secret_key: props.settings.fedapay_live_secret_key ?? '',
+
+
     });
 
         const successMessage = ref(props.successMessage || '');
@@ -786,6 +810,164 @@ export default {
                                     </BCardBody>    
                                 </BCard>        
                             </BCol>
+                        </BRow>
+                        <BRow>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6 ">
+                                                <h5 class="mt-1">{{$t("paypal")}}</h5>                                                           
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_paypal" class="form-check-input" type="checkbox" role="switch" id="enable_paypal" @change="handleCheckboxChange('enable_paypal')" />
+                                                </div>                                                              
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody >
+                                        <div  class="text-center mb-4">
+                                            <img src="@assets/images/paypal.png"  style="width: 200px;" >
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_environment" class="form-label">{{$t("paypal_environment")}}</label>
+                                            <select :disabled="app_for === 'demo'" id="paypal_environment" class="form-select" v-model="form.paypal_environment">
+                                                <option disabled value="">{{$t("select")}}</option>
+                                                <option value="sandbox">{{$t("test")}}</option>
+                                                <option value="live">{{$t("production")}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_sandbox_client_id" class="form-label">{{$t("paypal_sandbox_client_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_sandbox_client_id')" id="paypal_sandbox_client_id" v-model="form.paypal_sandbox_client_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_sandbox_client_secret" class="form-label">{{$t("paypal_sandbox_client_secret")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_sandbox_client_secret')" id="paypal_sandbox_client_secret" v-model="form.paypal_sandbox_client_secret" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_sandbox_app_id" class="form-label">{{$t("paypal_sandbox_app_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_sandbox_app_id')" id="paypal_sandbox_app_id" v-model="form.paypal_sandbox_app_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_client_id" class="form-label">{{$t("paypal_client_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_client_id')" id="paypal_client_id" v-model="form.paypal_client_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_client_secret" class="form-label">{{$t("paypal_client_secret")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_client_secret')" id="paypal_client_secret" v-model="form.paypal_client_secret" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_app_id" class="form-label">{{$t("paypal_app_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_app_id')" id="paypal_app_id" v-model="form.paypal_app_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="paypal_notify_url" class="form-label">{{$t("paypal_notify_url")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_paypal_notify_url')" id="paypal_notify_url" v-model="form.paypal_notify_url" />
+                                        </div>
+                                            <div class="col-lg-12">
+                                                <div class="text-end">
+                                                <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
+                                                </div>
+                                            </div>
+                                    </BCardBody>    
+                                </BCard>        
+                            </BCol>
+                            <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border" >
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6 ">
+                                                <h5 class="mt-1">{{$t("fedapay")}}</h5>                                                           
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_fedapay" class="form-check-input" type="checkbox" role="switch" id="enable_fedapay" @change="handleCheckboxChange('enable_fedapay')" />
+                                                </div>                                                              
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody >
+                                        <div  class="text-center mb-4">
+                                            <img src="@assets/images/fedapay.svg"  style="width: 200px;" >
+                                        </div> 
+                                        <div class="mb-3">
+                                            <label for="fedapay_environment" class="form-label">{{$t("fedapay_environment")}}</label>
+                                            <select :disabled="app_for === 'demo'" id="fedapay_environment" class="form-select" v-model="form.fedapay_environment">
+                                                <option disabled value="">{{$t("select")}}</option>
+                                                <option value="test">{{$t("test")}}</option>
+                                                <option value="production">{{$t("production")}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="fedapay_test_secret_key" class="form-label">{{$t("fedapay_test_secret_key")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_fedapay_test_secret_key')" id="fedapay_test_secret_key" v-model="form.fedapay_test_secret_key" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="fedapay_live_secret_key" class="form-label">{{$t("fedapay_live_secret_key")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_fedapay_live_secret_key')" id="fedapay_live_secret_key" v-model="form.fedapay_live_secret_key" />
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="text-end">
+                                            <button type="submit" class="btn btn-primary"> {{ $t('save') }}</button>
+                                            </div>
+                                        </div>
+                                    </BCardBody>    
+                                </BCard>        
+                            </BCol>
+                        </BRow>
+                        <BRow>
+                            <!-- <BCol lg="6">
+                                <BCard no-body id="tasksList" class="border">
+                                    <BCardHeader class="border-0">
+                                        <div class="row border-bottom p-2">
+                                            <div class="col-6 ">
+                                                <h5 class="mt-1">{{$t("airtel")}}</h5>                                                           
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                    <input v-model="form.enable_airtel" class="form-check-input" type="checkbox" role="switch" id="enable_airtel" @change="handleCheckboxChange('enable_airtel')" />
+                                                </div>                                                              
+                                            </div>
+                                        </div>
+                                    </BCardHeader>
+                                    <BCardBody >
+                                        <div  class="text-center mb-4">
+                                            <img src="@assets/images/airtel.jpg"  style="width: 200px;" >
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airtel_environment" class="form-label">{{$t("airtel_environment")}}</label>
+                                            <select :disabled="app_for === 'demo'" id="airtel_environment" class="form-select" v-model="form.airtel_environment">
+                                                <option disabled value="">{{$t("select")}}</option>
+                                                <option value="test">{{$t("test")}}</option>
+                                                <option value="production">{{$t("production")}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airtel_test_client_id" class="form-label">{{$t("airtel_test_client_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_airtel_test_client_id')" id="airtel_test_client_id" v-model="form.airtel_test_client_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airtel_test_client_secret_key" class="form-label">{{$t("airtel_test_client_secret_key")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_airtel_production_secret_key')" id="airtel_test_client_secret_key" v-model="form.airtel_test_client_secret_key" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airtel_live_client_id" class="form-label">{{$t("airtel_live_client_id")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_airtel_live_client_id')" id="airtel_live_client_id" v-model="form.airtel_live_client_id" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airtel_live_client_secret_key" class="form-label">{{$t("airtel_live_client_secret_key")}}</label>
+                                            <input :type="app_for === 'demo' ? 'password' : 'text'" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_airtel_production_secret_key')" id="airtel_live_client_secret_key" v-model="form.airtel_live_client_secret_key" />
+                                        </div>
+                                            <div class="col-lg-12">
+                                                <div class="text-end">
+                                                <button type="submit" class="btn btn-primary"> {{ serviceLocation ? $t('update') : $t('save') }}</button>
+                                                </div>
+                                            </div>
+                                    </BCardBody>    
+                                </BCard>        
+                            </BCol> -->
                         </BRow>
                     </BCardBody>
                 </BCard>

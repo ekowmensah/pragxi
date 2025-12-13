@@ -34,7 +34,7 @@ trait EndRequestHelper
             $distance_in_unit = $eta_detail->total_distance;  
             $duration = $eta_detail->total_time;  
             
-            if((get_settings('enable_eta_total_update') != "1" && !$request_detail->is_without_destination) || $request_detail->is_rental){
+            if(get_settings('enable_eta_total_update') != "1" || ($request_detail->is_rental && !$request_detail->is_without_destination)){
 
                 $distance_in_unit = $app_distance;
                 $duration = $trip_duration;

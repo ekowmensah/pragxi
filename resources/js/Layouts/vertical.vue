@@ -108,7 +108,7 @@ export default {
     path.startsWith('/landing-user') || path.startsWith('/landing-contact') || path.startsWith('/landing-header') || path.startsWith('/onboarding-screen')
     || path.startsWith('/landing-home') || path.startsWith('/landing-header') || path.startsWith('/landing-quicklink') || path.startsWith('/onboarding-screen')
     || path.startsWith('/invoice-configuration') || path.startsWith('/mail-configuration') || path.startsWith('/map-apis') || path.startsWith('/recaptcha')
-    || path.startsWith('/landing-aboutus') || path.startsWith('/notification-channel') || path.startsWith('/customization-settings'))
+    || path.startsWith('/landing-aboutus') || path.startsWith('/notification-channel') || path.startsWith('/customization-settings')  || path.startsWith('/dispatcher-addons'))
     {
       this.activeMenu = 'Settings';
     } 
@@ -127,8 +127,9 @@ export default {
      || path.startsWith('/manage-fleet') || path.startsWith('/pending-drivers') || path.startsWith('/approved-drivers')  || path.startsWith('/fleet-drivers') 
      || path.startsWith('/driver-bank-info') || path.startsWith('/report/fleet-report')
      || path.startsWith('/report/driver-duty-report') || path.startsWith('/subscription')
-     || path.startsWith('/referral-settings') || path.startsWith('/owner-dashboard') || path.startsWith('/withdrawal-request-owners') ||
-        path.startsWith('/category') ||  path.startsWith('/title')||  path.startsWith('/support-tickets') ||(path.startsWith('/user-import')) || (path.startsWith('/driver-import'))
+     || path.startsWith('/referral-settings') ||path.startsWith('/driver-referral-settings') ||path.startsWith('/referral-translation') || path.startsWith('/referral-dashboard') || path.startsWith('/agents') || path.startsWith('/agent-commission') || path.startsWith('/owner-dashboard') || path.startsWith('/withdrawal-request-owners') ||
+        path.startsWith('/category') ||  path.startsWith('/title')||  path.startsWith('/support-tickets') ||(path.startsWith('/user-import')) || (path.startsWith('/driver-import')) || path.startsWith('/owner/bookride')
+       
     ) 
     {
       this.activeMenu = 'Users';

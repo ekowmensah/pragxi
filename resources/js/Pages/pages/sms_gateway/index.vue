@@ -62,6 +62,11 @@ export default {
             enable_sms_india_hub: props.settings?.enable_sms_india_hub ?? false,
             sms_india_hub_api_key: props.settings?.sms_india_hub_api_key ?? '',
             sms_india_hub_sid: props.settings?.sms_india_hub_sid ?? '',
+
+
+            enable_kudi_sms_api_key: props.settings?.enable_kudi_sms_api_key ?? false,
+            kudi_sms_sender_id: props.settings?.kudi_sms_sender_id ?? '',
+            kudi_sms_api_key: props.settings?.kudi_sms_api_key ?? '',
         });
 
         const successMessage = ref(props.successMessage || '');
@@ -102,6 +107,7 @@ export default {
                 }
 
                 let response = await axios.post('/sms-gateway/update', formData);
+                console.log("formdata",form.data());
 
                 if (response.status === 201) {
                     successMessage.value = t('sms_configuration_updated_successfully');
@@ -345,6 +351,40 @@ export default {
                                             <div class="mb-3">
                                                 <label for="sms_india_hub_sid" class="form-label">{{$t("sms_india_hub_sid")}}</label>
                                                 <input :readonly="app_for === 'demo'" v-model="form.sms_india_hub_sid" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_sms_india_hub_sid')" id="sms_india_hub_sid" />
+                                            </div>
+                                            <div class="col-lg-12">
+                                                <div class="text-end">
+                                                    <button type="submit" class="btn btn-primary">{{ $t('save') }}</button>
+                                                </div>
+                                            </div>
+                                        </BCardBody>
+                                    </BCard>
+                                </BCol>
+                                <BCol lg="6">
+                                    <BCard no-body id="tasksList" class="border">
+                                        <BCardHeader class="border-0 mt-2 p-4 border-bottom">
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <h5>{{$t("kudi_sms")}}</h5>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="form-check form-switch form-switch-lg float-end me-3">
+                                                        <input v-model="form.enable_kudi_sms_api_key" class="form-check-input" type="checkbox" role="switch" id="enable_kudi_sms_api_key" @change="handleCheckboxChange('enable_kudi_sms_api_key')" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </BCardHeader>
+                                        <BCardBody>
+                                            <div class="text-center mb-4">
+                                                <img src="@assets/images/kudi-sms.png" style="width: 200px;" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="kudi_sms_api_key" class="form-label">{{ $t("kudi_sms_api_key") }}</label>
+                                                <input :readonly="app_for === 'demo'" v-model="form.kudi_sms_api_key" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_kudi_sms_api_key')" id="kudi_sms_api_key" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="kudi_sms_sender_id" class="form-label">{{$t("kudi_sms_sender_id")}}</label>
+                                                <input :readonly="app_for === 'demo'" v-model="form.kudi_sms_sender_id" :type="app_for === 'demo' ? 'password' : 'text'" class="form-control" :placeholder="$t('your_kudi_sms_sender_id')" id="kudi_sms_sender_id" />
                                             </div>
                                             <div class="col-lg-12">
                                                 <div class="text-end">

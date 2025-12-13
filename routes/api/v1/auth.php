@@ -94,4 +94,8 @@ Route::namespace('Auth')->middleware('throttle:120,1')->group(function () {
         // Reset (update) the user's password.
         Route::post('reset', 'PasswordResetController@reset');
     });
+
+     
+        
+    // Route::post('kudi/{mobile}/{otp}/{code}', 'LoginController@enable_kudi');  
 });

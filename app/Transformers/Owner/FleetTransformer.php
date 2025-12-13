@@ -11,6 +11,8 @@ use App\Base\Constants\Setting\Settings;
 use App\Models\Admin\Fleet;
 use App\Transformers\Driver\DriverTransformer;
 use Illuminate\Support\Facades\DB;
+use App\Models\Admin\FleetNeededDocument;
+use App\Models\Admin\FleetDocument;
 
 class FleetTransformer extends Transformer
 {
@@ -61,13 +63,26 @@ class FleetTransformer extends Transformer
         ->exists();
         $params['is_declined'] = $declined_documemt;
 
-if (($fleet->status === "0") || ($fleet->status === "5") || ($fleet->status === "6")) {
-    $params['status'] = "blocked";
-} elseif (($fleet->status === "2") || ($fleet->status === "3") || ($fleet->status === "4")) {
-    $params['status'] = "waiting";
-} else {
-    $params['status'] = "approved";
-}
+        if (($fleet->status === "0") || ($fleet->status === "5") || ($fleet->status === "6")) {
+            $params['status'] = "blocked";
+        } elseif (($fleet->status === "2") || ($fleet->status === "3") || ($fleet->status === "4")) {
+            $params['status'] = "waiting";
+        } else {
+            $params['status'] = "approved";
+        }
+
+        $params['uploaded_document'] = false;
+
+        $flleetDocument  = FleetNeededDocument::active()->where('is_required',true)->get();
+
+        foreach ($flleetDocument as $key => $needed_document) {
+            if (FleetDocument::where('fleet_id', $fleet->id)->where('document_id', $needed_document->id)->exists()) {
+                $params['uploaded_document'] = true;
+            } else {
+                $params['uploaded_document'] = false;
+                break;
+            }
+        }
 
 
     

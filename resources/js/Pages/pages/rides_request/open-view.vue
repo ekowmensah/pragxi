@@ -784,30 +784,38 @@ return { lat: lat, lon: lon };
                                             <h6 class="mb-0">{{ result.rental_package_name }}</h6>
                                         </div>
                                     </div>
-                                <div class="d-flex align-items-center mb-2">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("ride_type")}}:</p>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("ride_type")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ dispatch_type }}</h6>
+                                        </div>
                                     </div>
-                                    <div class="flex-grow-1 ms-2">
-                                        <h6 class="mb-0">{{ dispatch_type }}</h6>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.is_round_trip">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("return_time")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ result.return_time }}</h6>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="d-flex align-items-center mb-2" v-if="result.is_round_trip">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("return_time")}}:</p>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.requestPreferences.data?.length > 0">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("preference")}}:</p>
+                                        </div>
+                                        <div class="ms-2" v-for="(preference, index) in result.requestPreferences.data" :key="index">
+                                            <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
+                                        </div>
                                     </div>
-                                    <div class="flex-grow-1 ms-2">
-                                        <h6 class="mb-0">{{ result.return_time }}</h6>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.shared_ride">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("occupants")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ result.seats_taken }}</h6>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="d-flex align-items-center mb-2" v-if="result.requestPreferences.data?.length > 0">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("preference")}}:</p>
-                                    </div>
-                                    <div class="ms-2" v-for="(preference, index) in result.requestPreferences.data" :key="index">
-                                        <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
-                                    </div>
-                                </div>
                                 </div>
                             </div>
                         </div>
@@ -1077,7 +1085,7 @@ return { lat: lat, lon: lon };
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.distance_price }}</td>
                                 </tr>
                                 <tr>
-                                    <td> {{$t("time_price")}}</td>
+                                    <td> {{$t("time-price")}}</td>
                                     <td>{{ result.requestBill.data.total_time }}  {{$t("min")}} * {{result.requested_currency_symbol}} {{ result.requestBill.data.price_per_time }} / {{$t("min")}}</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.time_price }}</td>
                                 </tr>
@@ -1087,7 +1095,7 @@ return { lat: lat, lon: lon };
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.cancellation_fee }}</td>
                                 </tr>
                                 <tr>
-                                    <td> {{$t("service_tax")}}</td>
+                                    <td> {{$t("tax")}}</td>
                                     <td>-</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.service_tax }}</td>
                                 </tr>
@@ -1097,7 +1105,7 @@ return { lat: lat, lon: lon };
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.promo_discount }}</td>
                                 </tr>
                                 <tr>
-                                    <td> {{$t("admin_commission")}}</td>
+                                    <td> {{$t("convenience_fee")}}</td>
                                     <td>-</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision }}</td>
                                 </tr>
@@ -1171,18 +1179,18 @@ return { lat: lat, lon: lon };
                             </thead>
                             <tbody>
                                 <tr class="text-danger">
-                                    <td colspan="2"> {{$t("admin_commission")}}</td>
+                                    <td colspan="2"> {{$t("user_convenience_fee")}}</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision }}</td>
                                 </tr>
                                 <tr class="text-danger">
-                                    <td colspan="2"> {{$t("service_tax")}}</td>
+                                    <td colspan="2"> {{$t("tax")}}</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.service_tax }}</td>
                                 </tr>
                                 <tr class="text-danger">
-                                    <td colspan="2"> {{$t("admin_commission_from_driver")}}</td>
+                                    <td colspan="2"> {{$t("convenience_fee")}}</td>
                                     <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision_from_driver }}</td>
                                 </tr>
-                                <td colspan="2"> {{$t("driver_commission")}}
+                                <td colspan="2"> {{$t("trip_earnings")}}
                                     ({{$t('included')}} - 
                                         <div v-if="result.requestBill.data.driver_tips > 0">
                                             {{$t('driver_tips')}} -{{result.requested_currency_symbol}}{{ result.requestBill.data.driver_tips }}

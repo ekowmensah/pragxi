@@ -1468,19 +1468,17 @@ class="CToWUd" />
                                                     @php
                                                     $payment = 'Cash';
                                                     @endphp
-                                                    @if ($data['data']['payment_type_string'] == 1)
+                                                    @if ($data['data']['payment_type_string'] == 'cash')
                                                     @php
                                                     $payment = 'Cash';
                                                     @endphp
-                                                    @elseif($data['data']['payment_type_string']
-                                                    == 0)
+                                                    @elseif($data['data']['payment_type_string'] == 'card')
                                                     @php
                                                     $payment = 'Card';
                                                     @endphp
-                                                    @elseif($data['data']['payment_type_string']
-                                                    == 2)
+                                                    @elseif($data['data']['payment_type_string'] == 'wallet')
                                                     @php
-                                                    $payment = 'Card';
+                                                    $payment = 'Wallet';
                                                     @endphp
                                                     @endif
                                                     Paid by

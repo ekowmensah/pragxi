@@ -114,10 +114,6 @@ class ServiceLocationController extends Controller
         $translations_data = [];
 
         $first_area = ServiceLocation::first();
-        if(!$first_area){
-            $user = auth()->user();
-            $user->timezone = $validated['timezone'];
-        }
         $serviceLocation = ServiceLocation::create($validated);
 
         foreach ($validated['languageFields'] as $code => $language) {

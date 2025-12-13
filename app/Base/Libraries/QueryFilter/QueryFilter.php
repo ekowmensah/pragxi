@@ -645,4 +645,21 @@ class QueryFilter implements QueryFilterContract, Arrayable, Jsonable, JsonSeria
     {
         return data_get($this->config, $key, $default);
     }
+    
+    /**
+     * Manually set the pagination limit.
+     *
+     * @param int $limit
+     * @return $this
+     */
+    public function setLimit($limit)
+    {
+        if (is_numeric($limit)) {
+            $limit = (int) $limit;
+            $this->limit = $this->normalizeLimit($limit);
+        }
+
+        return $this;
+    }
+
 }

@@ -688,30 +688,38 @@ export default {
                                             <h6 class="mb-0">{{ result.rental_package_name }}</h6>
                                         </div>
                                     </div>
-                                <div class="d-flex align-items-center mb-2">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("ride_type")}}:</p>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("ride_type")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ dispatch_type }}</h6>
+                                        </div>
                                     </div>
-                                    <div class="flex-grow-1 ms-2">
-                                        <h6 class="mb-0">{{ dispatch_type }}</h6>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.is_round_trip">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("return_time")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ result.return_time }}</h6>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="d-flex align-items-center mb-2" v-if="result.is_round_trip">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("return_time")}}:</p>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.requestPreferences.data?.length > 0">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("preferences")}}:</p>
+                                        </div>
+                                        <div class="ms-2" v-for="(preference, index) in result.requestPreferences.data" :key="index">
+                                            <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
+                                        </div>
                                     </div>
-                                    <div class="flex-grow-1 ms-2">
-                                        <h6 class="mb-0">{{ result.return_time }}</h6>
+                                    <div class="d-flex align-items-center mb-2" v-if="result.shared_ride">
+                                        <div class="flex-shrink-0">
+                                            <p class="text-muted mb-0">{{$t("occupants")}}:</p>
+                                        </div>
+                                        <div class="flex-grow-1 ms-2">
+                                            <h6 class="mb-0">{{ result.seats_taken }}</h6>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="d-flex align-items-center mb-2" v-if="result.requestPreferences.data?.length > 0">
-                                    <div class="flex-shrink-0">
-                                        <p class="text-muted mb-0">{{$t("preferences")}}:</p>
-                                    </div>
-                                    <div class="ms-2" v-for="(preference, index) in result.requestPreferences.data" :key="index">
-                                        <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
-                                    </div>
-                                </div>
                                 </div>
                             </div>
                         </div>

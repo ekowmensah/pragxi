@@ -26,7 +26,32 @@ class OnboardingTransformer extends Transformer
             'onboarding_image'=>$imagePath,
             'description'=>strip_tags($onboarding->description),
             'active'=>$onboarding->active,
+            'translation_dataset'=> $onboarding->translation_dataset,	
         ];
+
+        $current_locale = request()->input('locales');
+
+		if($onboarding->translation_dataset){
+			foreach (json_decode($onboarding->translation_dataset) as $key => $tranlation) {
+
+				if($tranlation->locale=='en'){
+					$params['title'] = $tranlation->title;
+                    $params['description'] = strip_tags($tranlation->description);
+				   
+				   
+				}
+				if($tranlation->locale==$current_locale){
+	
+					$params['title'] = $tranlation->title;
+                    $params['description'] = strip_tags($tranlation->description);
+	
+					break; 
+				}
+				
+				
+			}
+
+		}
 
 
 

@@ -71,6 +71,12 @@ trait CalculatAdminCommissionAndTaxHelper
 
         }
 
+
+        if($zone_type->dropZoneDetail()->exists()){
+            $sub_total -=$admin_commision;
+
+            $sub_total -=$tax_amount;
+        }
         // Log::info("HElper");
         // Log::info($admin_commision);
 

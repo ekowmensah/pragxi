@@ -20,6 +20,7 @@ use App\Models\Admin\OwnerBankInfo;
 use App\Transformers\BankInfoTransformer;
 use App\Models\Method;
 use App\Models\Field;
+use Storage;
 
 /**
  * @group Fleet-Owner-apis
@@ -112,6 +113,9 @@ class OwnerController extends BaseController
             $fleet = Fleet::where('id', $fleetId)->first();
 
             $now = Carbon::now();
+            $imagePath = config('base.types.upload.images.path');
+            $urlPrefix = Storage::disk(env('FILESYSTEM_DRIVER'))->url($imagePath);
+
 
             // Main query to get fleet earnings and average ratings
             $fleetEarnings = DB::table('fleets')
@@ -123,6 +127,7 @@ class OwnerController extends BaseController
                 'fleets.id as fleet_id',
                 'fleets.license_number',
                 'vehicle_types.name as vehicle_type_name',
+                DB::raw("CONCAT('$urlPrefix', '/',vehicle_types.icon) as vehicle_type_icon"),
                 DB::raw('IFNULL(SUM(request_bills.total_amount), 0) as total_earnings'),
                 DB::raw('IFNULL(SUM(request_bills.total_distance), 0) as total_distance'),
                 DB::raw('IFNULL(SUM(request_bills.admin_commision), 0) as total_admin_earnings'),
@@ -178,6 +183,7 @@ class OwnerController extends BaseController
                 'per_day_revenue' => $fleetEarnings->per_day_revenue,
                 'total_duration_in_hours' => round($totalDurationInMinutes / 60, 2),
                 'average_login_hours_per_day' => $averageDurationPerDayInHours,
+                'vehicle_type_icon' => $fleetEarnings->vehicle_type_icon,
             ];
 
 

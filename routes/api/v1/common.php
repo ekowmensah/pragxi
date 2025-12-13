@@ -77,6 +77,15 @@ Route::namespace('Common')->group(function () {
             Route::get('preferences', 'PreferenceController@index');
             Route::post('preferences/store', 'PreferenceController@update');
 
+
+            // Preferencs
+            Route::prefix('referral')->group(function(){
+                Route::get('progress', 'ReferralController@progress');
+                Route::get('history', 'ReferralController@history');
+                Route::get('referral-condition', 'ReferralController@referralCondition');
+                Route::get('driver-referral-condition', 'ReferralController@driverReferralCondition');
+            });
+
         });
         Route::get('/mobile/privacy', 'LandingQuickLinkController@showPrivacyPage');
         Route::get('/mobile/terms', 'LandingQuickLinkController@showTermsPage');

@@ -43,6 +43,9 @@ class DriverRejectedRequest extends Model
             return null;
         }
         $timezone = env('SYSTEM_DEFAULT_TIMEZONE');
+        if($this->drivers && $this->drivers->timezone){
+            $timezone = $this->drivers->timezone;
+        }
         return Carbon::parse($this->created_at)->setTimezone($timezone)->format('jS M h:i A');
     }
 

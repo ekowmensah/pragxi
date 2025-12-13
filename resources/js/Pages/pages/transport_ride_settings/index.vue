@@ -45,6 +45,7 @@ export default {
       bidding_amount_increase_or_decrease: props.settings.bidding_amount_increase_or_decrease || "",
       can_round_the_bill_values: props.settings.can_round_the_bill_values  ===  '1',
       // minimum_trip_distane:props.settings ? props.settings.minimum_trip_distane ||  0 : "",
+      bidding_ride_maximum_distance:props.settings.bidding_ride_maximum_distance || "",
     });
 
     const validationRules = {
@@ -361,7 +362,16 @@ const confirmToggle = async (field, value) => {
                       </div>
                       <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                     </div>
-                  </div>                   
+                  </div>     
+                   <div class="col-sm-6">
+                    <div class="mb-3">
+                      <label for="bidding_ride_maximum_distance" class="form-label">{{$t("bidding_ride_maximum_distance")}}</label>
+                      <input type="text" :readonly="app_for === 'demo'" class="form-control" :placeholder="$t('enter_bidding_ride_maximum_distance')" id="trip_accept_reject_duration_for_driver"
+                      v-model="form.bidding_ride_maximum_distance" 
+                      />
+                      <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>                
                   <!-- <div class="col-sm-6">
                     <div class="mb-3">
                       <label for="minimum_trip_distane" class="form-label">{{$t("minimum_trip_distane")}} 

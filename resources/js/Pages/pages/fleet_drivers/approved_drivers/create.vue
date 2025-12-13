@@ -27,15 +27,12 @@ export default {
     successMessage: String,
     alertMessage: String,
     countries: Array,
-    serviceLocation: Array, // Ensure this is an array of locations
-    timeZones: Array,
+    serviceLocation: Array,
     owner: Object,
     driver: Object,
-    validate: Function, // Define the prop to receive the method
   },
   setup(props) {
     const { t } = useI18n();
-    const serviceLocation = props.serviceLocation;
 
     const owners = ref([]);  // This will hold the list of owners
 
@@ -56,7 +53,6 @@ export default {
       owner_id: { required: true },
       name: { required: true },
       service_location_id: { required: true },
-      //transport_type: { required: true },
       country: { required: true },
       mobile: { required: true, regex: /^\d+$/ },
       // email: { required: true },
@@ -70,7 +66,6 @@ export default {
     const isButtonDisabled = ref(false);
     const successMessage = ref(props.successMessage || '');
     const alertMessage = ref(props.alertMessage || '');
-    const location_name = ref(props.owner.area?.name);
     const owner_name = ref(props.owner?.name);
     const countries = ref(props.countries);
     const dismissMessage = () => {
@@ -103,7 +98,10 @@ const fetchOwners = async () => {
 };
 
 onMounted(() => {
-  console.log(props.driver);
+  if(!props.driver){
+    form.owner_id = props.owner?.id;
+    form.service_location_id = props.owner?.service_location_id;
+  }
   if (form.service_location_id) {
     fetchOwners(); // Prepopulate owners based on driver's service location
   }
@@ -158,7 +156,12 @@ onMounted(() => {
         if (response.status === 201) {
           successMessage.value = t('fleet_drivers_created_successfully');
           form.reset();
-          router.get('/fleet-drivers');
+          if (props.driver && props.driver.approve == 1) {
+            router.get('/fleet-drivers');
+          }else{
+            router.get('/fleet-drivers/pending');
+          }
+          
         } else {
           alertMessage.value = t('failed_to_create_fleet_drivers');
         }
@@ -187,7 +190,6 @@ onMounted(() => {
       alertMessage,
       handleSubmit,
       dismissMessage,
-      location_name,
       owner_name,
       onFileChange,
       validationRules,
@@ -219,7 +221,7 @@ onMounted(() => {
             <form @submit.prevent="handleSubmit">
               <FormValidation :form="form" :rules="validationRules" ref="validationRef">
                 <div class="row">
-                  <div class="col-sm-6">
+                  <div class="col-sm-6" v-if="!owner">
                     <div class="mb-3">
                       <label for="service_location_id" class="form-label">{{$t("select_area")}}
                         <span class="text-danger">*</span>
@@ -236,7 +238,7 @@ onMounted(() => {
                   </div>
 
                 <!-- Dropdown for selecting owners -->
-                <div class="col-sm-6">
+                <div class="col-sm-6" v-if="!owner">
                   <div class="mb-3">
                     <label for="owner" class="form-label">{{$t("owner")}}
                       <span class="text-danger">*</span>

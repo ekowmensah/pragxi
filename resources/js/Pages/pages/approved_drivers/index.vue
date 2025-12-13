@@ -83,6 +83,7 @@ export default {
             approve: 1,
             transport_type: 'all',
             driver_service_location: "all",
+            subscription: "",
             vehicle_type: [],
             limit:10
         });
@@ -105,19 +106,6 @@ export default {
             successMessage.value = "";
             alertMessage.value = "";
         };
-
-        const mobileFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.mobile_number;
-        }
-        const emailFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.email;
-        }
 
 
         const rightOffcanvas = ref(false);
@@ -281,7 +269,6 @@ export default {
             fetchSearch,
             dismissMessage,
             serviceLocations,
-            mobileFromUser,
             paginator,
             modalFilter,
             clearFilter,
@@ -301,7 +288,6 @@ export default {
             declinedModel,
             paginatorOption,
             changeEntriesPerPage,
-            emailFromUser,
             selectedLocation,
         };
     },
@@ -393,7 +379,7 @@ export default {
                                         <a @click.prevent="viewProfile(result)">{{ result.name }}</a>
                                     </td> 
                                         <td> {{ result.service_location_name }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.mobile_number }}</td>
 
                                         <td class="text-wrap">
                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }} - {{ result.vehicle_type_name }}</span>
@@ -444,7 +430,7 @@ export default {
                                                     <a class="dropdown-item" href="#" @click.prevent="editData(result)" v-if="permissions.includes('edit-driver')">
                                                         <i class='bx bxs-edit-alt bx-xs text-muted me-2'></i>{{$t("edit")}}
                                                     </a>
-                                                    <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver')">
+                                                    <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver') && app_for !== 'demo'">
                                                         <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("update_password")}}
                                                     </a>
                                                     <a class="dropdown-item" href="#" @click.prevent="viewProfile(result)" v-if="permissions.includes('view-driver-profile')">
@@ -500,7 +486,7 @@ export default {
                                                 <a class="dropdown-item" href="#" @click.prevent="editData(result)" v-if="permissions.includes('edit-driver')">
                                                     <i class='bx bxs-edit-alt bx-xs text-muted me-2'></i>{{$t("edit")}}
                                                 </a>
-                                                <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver')">
+                                                <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver') && app_for !== 'demo'">
                                                     <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("update_password")}}
                                                 </a>
                                                 <a class="dropdown-item" href="#" @click.prevent="viewProfile(result)" v-if="permissions.includes('view-driver-profile')">
@@ -555,11 +541,11 @@ export default {
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-phone fs-24"></i></td>
-                                        <td>{{ mobileFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.mobile_number ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-car fs-24"></i></td>
@@ -704,15 +690,6 @@ export default {
                         </select>
                     </div>
 
-                    <!-- <div class="mb-4">
-                        <label for="service-location"
-                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("service_locations")}}</label>
-                        <select class="form-control" data-choices data-choices-search-false name="choices-select-status"
-                            id="service-location" v-model="filter.service_location_id">
-                            <option value="all">{{$t("all")}}</option>
-                            <option v-for="(location, index) in serviceLocations" :key="location.id" :value="location.id">{{ location.name }}</option>
-                        </select>
-                    </div> -->
                     <div class="mb-4">
                         <label for="country-select"
                             class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("vehicle_type")}}</label>
@@ -723,7 +700,19 @@ export default {
                         mode="tags"
                             :create-option="false" :options="types.map(type => ({value:type.id,label:type.name}))" />
                     </div>
-                    <div>
+                    <div class="mb-4">
+                        <label for="datepicker-range"
+                            class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("subscription")}}</label>
+                        <select class="form-control" data-choices data-choices-search-false name="choices-select-status"
+                            id="choices-select-status" v-model="filter.subscription">
+                            <option value="">{{$t("all")}}</option>
+                            <option value="subscribed">{{$t("subscribed_drivers")}}</option>
+                            <option value="expired">{{$t("expired_drivers")}}</option>
+                            <option value="commission">{{$t("commission_drivers")}}</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
                     </div>
                 </div>
                 <!--end offcanvas-body-->

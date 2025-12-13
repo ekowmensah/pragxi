@@ -35,7 +35,9 @@ class ZoneTypeTransformer extends Transformer
             'currency' => $zone_type->zone->serviceLocation->currency_symbol,
             'unit' => (int) $zone_type->zone->unit,
             'unit_in_words' => $zone_type->zone->unit == 1 ? 'Km' : 'Miles',
-            'zone_name' => $zone_type->zone->name,
+            'zone_name' => $zone_type->zone_name,
+            'vehicle_type_name' => $zone_type->vehicle_type_name,
+            'drop_zone_name' => $zone_type->drop_zone_name,
             'transport_type' => $zone_type->transport_type,
             'active' => $zone_type->active,
 

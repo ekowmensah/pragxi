@@ -516,6 +516,14 @@ export default {
                                         <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
                                     </div>
                                 </div>
+                                <div class="d-flex align-items-center mb-2" v-if="result.shared_ride">
+                                    <div class="flex-shrink-0">
+                                        <p class="text-muted mb-0">{{$t("occupants")}}:</p>
+                                    </div>
+                                    <div class="flex-grow-1 ms-2">
+                                        <h6 class="mb-0">{{ result.seats_taken }}</h6>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -659,7 +667,7 @@ export default {
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.distance_price }}</td>
                                         </tr>
                                         <tr>
-                                            <td> {{$t("time_price")}}</td>
+                                            <td> {{$t("time-price")}}</td>
                                             <td>{{ result.requestBill.data.total_time }}  {{$t("min")}} * {{result.requested_currency_symbol}} {{ result.requestBill.data.price_per_time }} / {{$t("min")}}</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.time_price }}</td>
                                         </tr>
@@ -669,7 +677,7 @@ export default {
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.cancellation_fee }}</td>
                                         </tr>
                                         <tr>
-                                            <td> {{$t("service_tax")}}</td>
+                                            <td> {{$t("tax")}}</td>
                                             <td>-</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.service_tax }}</td>
                                         </tr>
@@ -679,7 +687,7 @@ export default {
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.promo_discount }}</td>
                                         </tr>
                                         <tr>
-                                            <td> {{$t("admin_commission")}}</td>
+                                            <td> {{$t("convenience_fee")}}</td>
                                             <td>-</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision }}</td>
                                         </tr>
@@ -745,31 +753,30 @@ export default {
                                     <thead class="table-active">
                                         <tr class="fs-16">
                                             <th scope="col"> {{$t("title")}}</th>
-                                            <th scope="col"> </th>
                                             <th scope="col" > {{$t("price")}}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr class="text-danger">
-                                            <td colspan="2"> {{$t("admin_commission")}}</td>
+                                            <td colspan="2"> {{$t("user_convenience_fee")}}</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision }}</td>
                                         </tr>
                                         <tr class="text-danger">
-                                            <td colspan="2"> {{$t("service_tax")}}</td>
+                                            <td colspan="2"> {{$t("tax")}}</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.service_tax }}</td>
                                         </tr>
                                         <tr class="text-danger">
-                                            <td colspan="2"> {{$t("admin_commission_from_driver")}}</td>
+                                            <td colspan="2"> {{$t("convenience_fee")}}</td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.admin_commision_from_driver }}</td>
                                         </tr>
                                         <tr>
-                                            <td colspan="2"> {{$t("driver_commission")}}
+                                            <td colspan="2"> {{$t("trip_earnings")}}
                                                 ({{$t('included')}} - 
                                                     <div v-if="result.requestBill.data.driver_tips > 0">
-                                                        {{$t('driver_tips')}} -{{result.requested_currency_symbol}}{{ result.requestBill.data.driver_tips }}
+                                                        ({{$t('driver_tips')}} -{{result.requested_currency_symbol}}{{ result.requestBill.data.driver_tips }})
                                                     </div>
                                                     <div  v-if="result.requestBill.data.airport_surge_fee > 0 && result.transport_type === 'taxi'">
-                                                        {{$t('airport_surge_fee')}} - {{result.requested_currency_symbol}}{{ result.requestBill.data.airport_surge_fee }}
+                                                        ({{$t('airport_surge_fee')}} - {{result.requested_currency_symbol}}{{ result.requestBill.data.airport_surge_fee }})
                                                     </div>)
                                             </td>
                                             <td>{{result.requested_currency_symbol}}{{ result.requestBill.data.driver_commision }}</td>

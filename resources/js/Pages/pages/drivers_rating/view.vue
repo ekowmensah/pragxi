@@ -146,8 +146,8 @@ export default {
                                     </div>
                                     <div class="ms-4">
                                         <h5>{{driver.name}}</h5> 
-                                        <div>{{ mobileFromUser(driver) }}</div>
-                                        <div>{{ emailFromUser(driver) }}</div>
+                                        <div>{{ driver.mobile_number }}</div>
+                                        <div>{{ driver.email }}</div>
                                         <div>
                                             <i v-for="n in 5" :key="n"
                                                 :class="{

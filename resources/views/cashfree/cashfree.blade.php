@@ -59,6 +59,8 @@
                               <input type="hidden" class="form-control" name="request_id" id="request_id" value="{{ $request_id }}" placeholder="request_id">
                              
                               <input type="hidden" class="form-control" name="user_id" id="user_id" value="{{ $user_id }}" placeholder="user_id">
+                              
+                              <input type="hidden" class="form-control" name="plan_id" id="plan_id" value="{{ $plan_id }}" placeholder="plan_id">
 
                                @if($payment_for=="wallet")        
         <button class="w-100 btn btn-lg btn-warning" type="submit" id="start-payment-button">Add To Wallet</button>

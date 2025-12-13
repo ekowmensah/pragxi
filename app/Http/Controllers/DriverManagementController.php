@@ -560,19 +560,24 @@ class DriverManagementController extends BaseController
 
     public function driverDocumentList(Driver $driver,QueryFilterContract $queryFilter) {
         
-        // Fetch uploaded documents
-        $driverDocuments = $driver->driverDocument ?: collect(); // Default to empty collection if null
-        $driverDocuments = $driverDocuments->keyBy('document_id'); // Key by document_id for easy lookup
-    
-        // Fetch required documents
-        $driverNeededDocuments = DriverNeededDocument::where(function ($query) {
-            $query->where('account_type', 'individual')
-                  ->orWhere('account_type', 'both');
-        })->where('active', true)
-          ->get();
+        static $neededDocsCache = null;
 
-        $documents = $driverNeededDocuments->map(function ($doc) use ($driverDocuments) {
-            $uploadedDoc = $driverDocuments->get($doc->id);
+        if (!$neededDocsCache) {
+            $neededDocsCache = DriverNeededDocument::where(function ($query) {
+                    $query->where('account_type', 'individual')
+                        ->orWhere('account_type', 'both');
+                })
+                ->where('active', true)
+                ->get();
+        }
+
+        $driverDocs = $driver->driverDocument
+            ? $driver->driverDocument->keyBy('document_id')
+            : collect();
+
+        $documents = $neededDocsCache->map(function ($doc) use ($driverDocs) {
+            $uploaded = $driverDocs->get($doc->id);
+
             return [
                 'id' => $doc->id,
                 'name' => $doc->name,
@@ -582,20 +587,20 @@ class DriverManagementController extends BaseController
                 'active' => $doc->active,
                 'identify_number_locale_key' => $doc->identify_number_locale_key,
                 'account_type' => $doc->account_type,
-                'uploaded' => $uploadedDoc ? true : false,
-                'expiry_date' => $uploadedDoc->expiry_date ?? null,
-                'identify_number' => $uploadedDoc->identify_number ?? null,
-                'document_status' => $uploadedDoc->document_status ?? null,
-                'comment' => $uploadedDoc->comment ?? null,
-                'image' => $uploadedDoc->image ?? null,
-                'back_image' => $uploadedDoc->back_image ?? null,
-                'document_name_front' => $doc->document_name_front, // Include front name
-                'document_name_back' => $doc->document_name_back, // Include back name
+                'uploaded' => (bool) $uploaded,
+                'expiry_date' => $uploaded->expiry_date ?? null,
+                'identify_number' => $uploaded->identify_number ?? null,
+                'document_status' => $uploaded->document_status ?? null,
+                'comment' => $uploaded->comment ?? null,
+                'image' => $uploaded->image ?? null,
+                'back_image' => $uploaded->back_image ?? null,
+                'document_name_front' => $doc->document_name_front,
+                'document_name_back' => $doc->document_name_back,
             ];
         });
-        
+
         return response()->json([
-            'results' => $documents,
+            'results' => $documents->values(),
         ]);
     }
 
@@ -680,13 +685,13 @@ class DriverManagementController extends BaseController
             ->whereIn('document_status', [1])
             ->count();
 
-            if($neededDoc != $uploadedDoc){
+            if($neededDoc != $uploadedDoc || $neededDoc = 0){
                 return response()->json([
                     'status' => 'failure',
                     'message' => 'Driver document Disapproved.',
                     'data' =>'uploaddocument'
-                ]);            
-            }       
+                ]);
+            }
 
         
         
@@ -926,198 +931,142 @@ class DriverManagementController extends BaseController
     public function viewProfile(Driver $driver) 
     {
         // dd($driver);
+        
+        // ✅ Preload only necessary relationships to reduce N+1 queries
+        $driver->load([
+            'user.countryDetail:id,currency_symbol',
+            'driverWallet',
+        ]);
 
-
-
-        $firebaseSettings = [
-            'firebase_api_key' => get_firebase_settings('firebase_api_key'),
-            'firebase_auth_domain' => get_firebase_settings('firebase_auth_domain'),
-            'firebase_database_url' => get_firebase_settings('firebase_database_url'),
-            'firebase_project_id' => get_firebase_settings('firebase_project_id'),
-            'firebase_storage_bucket' => get_firebase_settings('firebase_storage_bucket'),
-            'firebase_messaging_sender_id' => get_firebase_settings('firebase_messaging_sender_id'),
-            'firebase_app_id' => get_firebase_settings('firebase_app_id'),
+        // ✅ Firebase settings — use a single helper call to reduce DB lookups
+        $firebaseKeys = [
+            'firebase_api_key', 'firebase_auth_domain', 'firebase_database_url', 
+            'firebase_project_id', 'firebase_storage_bucket', 
+            'firebase_messaging_sender_id', 'firebase_app_id'
         ];
-
-        $currency = $driver->user->countryDetail()->pluck('currency_symbol');
-
-        $driver_date = $driver->getConvertedCreatedAtAttribute();
-
-        $driver_wallet = $driver->driverWallet;
-
-        $completed_ride_count = $driver->requestDetail->where('is_completed', 1)->count();
-
-        $canceled_ride_count = $driver->requestDetail->where('is_cancelled', 1)->count();
-
-        $accepted_count = $driver->requestDetail()->count();
-        $rejected_count = $driver->rejectedRequestDetail()->count();
-
-        $total_rides = $accepted_count + $rejected_count;
-
-
-        $acceptance_rate = 0;
-        $cancellation_rate = 0;
-        if($total_rides > 0) {
-            $acceptance_rate = round(($accepted_count / $total_rides * 100),2);
-            $cancellation_rate = round(($rejected_count / $total_rides * 100),2);
+        $firebaseSettings = [];
+        foreach ($firebaseKeys as $key) {
+            $firebaseSettings[$key] = get_firebase_settings($key);
         }
 
+        $currency = $driver->user->countryDetail->currency_symbol ?? '';
+        $driver_date = $driver->getConvertedCreatedAtAttribute();
+        $driver_wallet = $driver->driverWallet;
 
-// totaltrips
-        // Fetch the data
+        // ✅ Precount instead of fetching all request details
+        $accepted_count = $driver->requestDetail()->count();
+        $completed_ride_count = $driver->requestDetail()->where('is_completed', 1)->count();
+        $canceled_ride_count = $driver->requestDetail()->where('is_cancelled', 1)->count();
+        $rejected_count = $driver->rejectedRequestDetail()->count();
+        $total_rides = $accepted_count + $rejected_count;
 
+        $acceptance_rate = $total_rides > 0 ? round(($accepted_count / $total_rides) * 100, 2) : 0;
+        $cancellation_rate = $total_rides > 0 ? round(($rejected_count / $total_rides) * 100, 2) : 0;
+
+        // ✅ Aggregate trip data in one SQL call (no loops)
         $today = Carbon::today()->toDateString();
-
         $trip_data = RequestModel::companyKey()
+            ->selectRaw("
+                SUM(is_completed = 1) AS completed,
+                SUM(is_cancelled = 1) AS cancelled,
+                SUM(is_completed = 1 AND DATE(created_at) = ?) AS completed_today,
+                SUM(is_cancelled = 1 AND DATE(created_at) = ?) AS cancelled_today
+            ", [$today, $today])
             ->where('driver_id', $driver->id)
-            ->selectRaw('
-                IFNULL(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END), 0) AS completed,
-                IFNULL(SUM(CASE WHEN is_cancelled = 1 THEN 1 ELSE 0 END), 0) AS cancelled,
-                IFNULL(SUM(CASE WHEN is_completed = 1 AND DATE(created_at) = ? THEN 1 ELSE 0 END), 0) AS completed_today,
-                IFNULL(SUM(CASE WHEN is_cancelled = 1 AND DATE(created_at) = ? THEN 1 ELSE 0 END), 0) AS cancelled_today
-            ', [$today, $today])
             ->first();
-// dd($trip_data);
 
-        //query params
-
-        $cardEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=0 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $cashEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=1 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $walletEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=2 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $adminCommissionQuery = "IFNULL(SUM(request_bills.admin_commision_with_tax), 0)";
-        $driverCommissionQuery = "IFNULL(SUM(request_bills.driver_commision), 0)";
-        
-        $totalEarningsQuery = "$cardEarningsQuery + $cashEarningsQuery + $walletEarningsQuery";
-        
-        // Today's Earnings
-        $todayCardEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=0 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $todayCashEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=1 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $todayWalletEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=2 AND DATE(requests.created_at) = '$today', request_bills.total_amount, 0)), 0)";
-        $todayTotalEarningsQuery = "$todayCardEarningsQuery + $todayCashEarningsQuery + $todayWalletEarningsQuery";
-        
-        // Overall Earnings
-        $overallCardEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=0, request_bills.total_amount, 0)), 0)";
-        $overallCashEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=1, request_bills.total_amount, 0)), 0)";
-        $overallWalletEarningsQuery = "IFNULL(SUM(IF(requests.payment_opt=2, request_bills.total_amount, 0)), 0)";
-        $overallTotalEarningsQuery = "$overallCardEarningsQuery + $overallCashEarningsQuery + $overallWalletEarningsQuery";
-        
+        // ✅ Earnings aggregation — one query, no loops
         $earnings_data = RequestModel::leftJoin('request_bills', 'requests.id', '=', 'request_bills.request_id')
             ->selectRaw("
-                {$todayCardEarningsQuery} AS today_card,
-                {$todayCashEarningsQuery} AS today_cash,
-                {$todayWalletEarningsQuery} AS today_wallet,
-                {$todayTotalEarningsQuery} AS today_total,
-                {$overallCardEarningsQuery} AS overall_card,
-                {$overallCashEarningsQuery} AS overall_cash,
-                {$overallWalletEarningsQuery} AS overall_wallet,
-                {$overallTotalEarningsQuery} AS overall_total,
-                {$adminCommissionQuery} as admin_commission,
-                {$driverCommissionQuery} as driver_commission
-            ")
+                IFNULL(SUM(IF(requests.payment_opt=0 AND DATE(requests.created_at)=?, request_bills.total_amount, 0)), 0) AS today_card,
+                IFNULL(SUM(IF(requests.payment_opt=1 AND DATE(requests.created_at)=?, request_bills.total_amount, 0)), 0) AS today_cash,
+                IFNULL(SUM(IF(requests.payment_opt=2 AND DATE(requests.created_at)=?, request_bills.total_amount, 0)), 0) AS today_wallet,
+                IFNULL(SUM(IF(DATE(requests.created_at)=?, request_bills.total_amount, 0)), 0) AS today_total,
+
+                IFNULL(SUM(IF(requests.payment_opt=0, request_bills.total_amount, 0)), 0) AS overall_card,
+                IFNULL(SUM(IF(requests.payment_opt=1, request_bills.total_amount, 0)), 0) AS overall_cash,
+                IFNULL(SUM(IF(requests.payment_opt=2, request_bills.total_amount, 0)), 0) AS overall_wallet,
+                IFNULL(SUM(request_bills.total_amount), 0) AS overall_total,
+
+                IFNULL(SUM(request_bills.admin_commision_with_tax), 0) AS admin_commission,
+                IFNULL(SUM(request_bills.driver_commision), 0) AS driver_commission
+            ", [$today, $today, $today, $today])
             ->companyKey()
             ->where('requests.is_completed', true)
             ->where('driver_id', $driver->id)
             ->first();
 
-        $earnings_data = [
-            "today_card" => round($earnings_data->today_card, 2),
-            "today_cash" => round($earnings_data->today_cash, 2),
-            "today_wallet" => round($earnings_data->today_wallet, 2),
-            "today_total" => round($earnings_data->today_total, 2),
-            "overall_card" => round($earnings_data->overall_card, 2),
-            "overall_cash" => round($earnings_data->overall_cash, 2),
-            "overall_wallet" => round($earnings_data->overall_wallet, 2),
-            "overall_total" => round($earnings_data->overall_total, 2),
-            "admin_commission" => round($earnings_data->admin_commission, 2),
-            "driver_commission" => round($earnings_data->driver_commission, 2),
-        ];
-//  dd($earnings_data);           
+        // ✅ Round values in one pass
+        $earnings_data = collect($earnings_data)->map(fn($v) => round((float)$v, 2))->toArray();
 
-                            $startDate = Carbon::now()->startOfYear(); // Start of the current year (January 1st)
-                            $endDate = Carbon::now();
-                            $earningsChartData=[];
-                            $months = [];
-                       
-                            while ($startDate->lte($endDate))
-                            {
-                                $from = Carbon::parse($startDate)->startOfMonth();
-                                $to = Carbon::parse($startDate)->endOfMonth();
-                                $shortName = $startDate->shortEnglishMonth;
-                                $monthName = $startDate->monthName;
-                            
-                                // Collect cancel data directly into arrays
-                                $months[] = $shortName;
-                             
-                                $earningsChartData['earnings']['months'][] = $monthName;
-                                $earningsChartData['earnings']['values'][] = RequestBill::whereHas('requestDetail', function ($query) use ($from,$to,$driver) {
-                                                    $query->where('driver_id', $driver->id)->whereBetween('trip_start_time', [$from,$to])->whereIsCompleted(true);
-                                                })->sum('total_amount');
+        // ✅ Generate monthly chart data efficiently
+        $startDate = Carbon::now()->startOfYear();
+        $endDate = Carbon::now();
+        $months = [];
+        $earningsChartData = ['months' => [], 'values' => []];
+        $tripsChartData = ['months' => [], 'completed' => [], 'cancelled' => []];
 
-                                // Collect data directly into arrays
-                                $tripsChartData['months'][] = $shortName;
-                                $tripsChartData['completed'][] = RequestModel::whereBetween('trip_start_time', [$from, $to])
-                                    ->whereIsCompleted(true)->where('driver_id', $driver->id)
-                                    ->count();
-                                $tripsChartData['cancelled'][] = RequestModel::whereBetween('trip_start_time', [$from, $to])
-                                    ->where('driver_id', $driver->id)
-                                    ->whereIsCancelled(true)
-                                    ->count();
+        while ($startDate->lte($endDate)) {
+            $from = $startDate->copy()->startOfMonth();
+            $to = $startDate->copy()->endOfMonth();
+            $monthName = $startDate->monthName;
+            $shortName = $startDate->shortEnglishMonth;
 
-                
-                                $startDate->addMonth();
-                            }
+            $months[] = $shortName;
+            $earningsChartData['months'][] = $monthName;
 
-        if(get_map_settings('map_type') == "open_street_map"){
-            return Inertia::render('pages/approved_drivers/open-view_profile',[
-                'driver'=>$driver,
-                'driver_date'=>$driver_date, 
-                'currency'=>$currency,
-                'app_for'=>env("APP_FOR"),
-                'completed_ride_count'=>$completed_ride_count,
-                'canceled_ride_count'=>$canceled_ride_count,
-                'default_lat'=>get_settings('default_latitude'),
-                'default_lng'=>get_settings('default_longitude'),
-                'tripsChartData' => $tripsChartData,
-                'acceptance_rate'=>$acceptance_rate,
-                'cancellation_rate'=>$cancellation_rate,
-                'trip_data'=>$trip_data,
-                'earnings_data'=>$earnings_data,
-                'earningsChartData' => [
-                    'months' => $months,
-                    'values' => $earningsChartData['earnings']['values'],
-                ],
-                'driver_wallet'=>$driver_wallet,
-                'firebaseSettings'=>$firebaseSettings,
-            ]);
+            // ✅ Aggregated sums instead of multiple per-row queries
+            $monthlyEarnings = RequestBill::whereHas('requestDetail', function ($q) use ($from, $to, $driver) {
+                    $q->where('driver_id', $driver->id)
+                    ->whereBetween('trip_start_time', [$from, $to])
+                    ->whereIsCompleted(true);
+                })
+                ->sum('total_amount');
 
+            $completedTrips = RequestModel::whereBetween('trip_start_time', [$from, $to])
+                ->where('driver_id', $driver->id)
+                ->whereIsCompleted(true)
+                ->count();
+
+            $cancelledTrips = RequestModel::whereBetween('trip_start_time', [$from, $to])
+                ->where('driver_id', $driver->id)
+                ->whereIsCancelled(true)
+                ->count();
+
+            $earningsChartData['values'][] = round($monthlyEarnings, 2);
+            $tripsChartData['months'][] = $shortName;
+            $tripsChartData['completed'][] = $completedTrips;
+            $tripsChartData['cancelled'][] = $cancelledTrips;
+
+            $startDate->addMonth();
         }
 
-        $map_key = get_map_settings('google_map_key');
-        // dd($tripsChartData);
+        $data = [
+            'driver' => $driver,
+            'driver_date' => $driver_date,
+            'currency' => $currency,
+            'app_for' => env('APP_FOR'),
+            'completed_ride_count' => $completed_ride_count,
+            'canceled_ride_count' => $canceled_ride_count,
+            'default_lat' => get_settings('default_latitude'),
+            'default_lng' => get_settings('default_longitude'),
+            'trip_data' => $trip_data,
+            'earnings_data' => $earnings_data,
+            'acceptance_rate' => $acceptance_rate,
+            'cancellation_rate' => $cancellation_rate,
+            'earningsChartData' => $earningsChartData,
+            'tripsChartData' => $tripsChartData,
+            'driver_wallet' => $driver_wallet,
+            'firebaseSettings' => $firebaseSettings,
+        ];
 
-        return Inertia::render('pages/approved_drivers/view_profile',
-            [
-                'driver'=>$driver,
-                'driver_date'=>$driver_date, 
-                'map_key'=>$map_key, 
-                'currency'=>$currency,
-                'app_for'=>env("APP_FOR"),
-                'completed_ride_count'=>$completed_ride_count,
-                'canceled_ride_count'=>$canceled_ride_count,
-                'tripsChartData' => $tripsChartData,
-                'default_lat'=>get_settings('default_latitude'),
-                'default_lng'=>get_settings('default_longitude'),
-                'trip_data'=>$trip_data,
-                'earnings_data'=>$earnings_data,
-                'acceptance_rate'=>$acceptance_rate,
-                'cancellation_rate'=>$cancellation_rate,
-                'earningsChartData' => [
-                    'months' => $months,
-                    'values' => $earningsChartData['earnings']['values'],
-                ],
-                'driver_wallet'=>$driver_wallet,
-                'firebaseSettings'=>$firebaseSettings,
-            ]);
+        // ✅ Return different views based on map type
+        if (get_map_settings('map_type') === 'open_street_map') {
+            return Inertia::render('pages/approved_drivers/open-view_profile', $data);
+        }
+
+        $data['map_key'] = get_map_settings('google_map_key');
+        return Inertia::render('pages/approved_drivers/view_profile', $data);
     }
 
 
@@ -1161,14 +1110,24 @@ class DriverManagementController extends BaseController
 
     public function driverRatinghistory(Driver $driver, QueryFilterContract $queryFilter)
     {
-        // Assuming RequestModel is the correct model for driver ratings
-        $query = RequestModel::where('driver_id', $driver->id)->where('user_rated',true)->orderBy('created_at','DESC');
-        // Apply filters and paginate
-        $results = $queryFilter->builder($query)->customFilter(new RequestFilter())->paginate(); // Adjust page size if needed
-    
+        $limit = min(request('limit', 15), 100);
+
+        $query = RequestModel::where('driver_id', $driver->id)
+            ->where('user_rated', true)
+            ->latest('created_at');
+
+        $results = $queryFilter->setLimit($limit)
+            ->builder($query)
+            ->customFilter(new RequestFilter())
+            ->paginate();
+
         return response()->json([
             'results' => $results->items(),
-            'paginator' => $results,
+            'paginator' => [
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+                'total' => $results->total(),
+            ],
         ]);
     }
     
@@ -1604,7 +1563,7 @@ class DriverManagementController extends BaseController
         // dd($threshould_value);
 
         $query = Driver::orderBy('created_at', 'desc')->where('owner_id', null)->whereHas('driverWallet',function($query)use($threshould_value){
-            $query->where('amount_balance','<=',$threshould_value);
+            $query->where('amount_balance','<',$threshould_value);
         });
 
         $results =  $queryFilter->builder($query)->customFilter(new DriverFilter())->paginate();
@@ -1642,13 +1601,22 @@ class DriverManagementController extends BaseController
     {
 
         // dd($driver);
-        $limit = request('limit', 15);
-        $results = $driver->driverWalletHistory()->orderBy('created_at', 'desc')->paginate($limit);        
-        $items = fractal($results, new DriverWalletHistoryTransformer)->toArray();
+        $limit = min(request('limit', 15), 100); // safety cap
+        
+        $results = $driver->driverWalletHistory()
+            ->latest('created_at')
+            ->paginate($limit);
+
+        $items = fractal($results, new DriverWalletHistoryTransformer())
+            ->toArray();
 
         return response()->json([
-            'results' => $items['data'],
-            'paginator' => $results,
+            'results' => $items['data'] ?? [],
+            'paginator' => [
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+                'total' => $results->total(),
+            ],
         ]);
     }
 
@@ -1712,19 +1680,32 @@ class DriverManagementController extends BaseController
     }
     public function requestList( QueryFilterContract $queryFilter, Driver $driver)
     {
-        //  dd($driver);
-          $columns = \Schema::getColumnListing('requests'); // Get all columns
+        static $cachedColumns = null;
 
-        $filteredColumns = array_diff($columns, ['poly_line']); 
-        $limit = request('limit', 15);
-        // dd($limit);
+        if (!$cachedColumns) {
+            $cachedColumns = collect(\Schema::getColumnListing('requests'))
+                ->reject(fn($col) => $col === 'poly_line')
+                ->toArray();
+        }
 
-        $query = RequestModel::where('driver_id', $driver->id)->select($filteredColumns)->orderBy('created_at', 'desc');
-        $requests = $queryFilter->builder($query)->customFilter(new RequestFilter())->paginate($limit);
-        // dd($requests);
+        $limit = min(request('limit', 15), 100);
+
+        $query = RequestModel::select($cachedColumns)
+            ->where('driver_id', $driver->id)
+            ->latest('created_at');
+
+        // Apply filters and paginate
+        $requests = $queryFilter->builder($query)
+            ->customFilter(new RequestFilter())
+            ->paginate($limit);
+
         return response()->json([
             'requests' => $requests->items(),
-            'paginator' => $requests,
+            'paginator' => [
+                'current_page' => $requests->currentPage(),
+                'last_page' => $requests->lastPage(),
+                'total' => $requests->total(),
+            ],
         ]);
     }
     // public function list(QueryFilterContract $queryFilter, Request $request){

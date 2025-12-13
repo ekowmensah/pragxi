@@ -2410,7 +2410,7 @@ export default {
                                                                 <td>{{ result.user_name ? result.user_name : '----' }}
                                                                     {{ result.driver_name ? result.driver_name: '----' }}
                                                                 </td>     
-                                                                <td>{{ result.transport_type=="taxi" ? "Taxi" : "Delivery"}} {{ result.is_bid_ride ? $t('bidding') : '' }}
+                                                                <td>{{ result.transport_type=="taxi" ? $t("taxi") : $t("delivery")}} {{ result.is_bid_ride ? $t('bidding') : '' }}
                                                                      <BBadge :class="{
                                                                         'text-uppercase': true,
                                                                         'text-bg-success': rideStatus(result) === 'Completed' || rideStatus(result) === 'Accepted' || rideStatus(result) === 'Driver Started',

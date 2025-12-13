@@ -48,6 +48,7 @@ trait FetchDriversFromFirebaseHelpers
         $drop_lng = $request_detail->drop_lng;
         $user_detail = $request_detail->userDetail;
         $type_id = $request_detail->zoneType->type_id;
+        $type_Capacity = $request_detail->zoneType->vehicleType->capacity;
 
         $driver_search_radius = get_settings('driver_search_radius')?:30;
         
@@ -112,26 +113,93 @@ trait FetchDriversFromFirebaseHelpers
                 }
             }
 
-            if($flag && array_key_exists('vehicle_type',$fire_driver) && $fire_driver['vehicle_type']==$vehicle_type && $fire_driver['is_active']==1 && $fire_driver['is_available']==1 && $conditional_timestamp < $driver_updated_at){
+            if($request_detail->shared_ride){
+                if($flag && array_key_exists('vehicle_types',$fire_driver)  && in_array($vehicle_type, $fire_driver['vehicle_types']) && $fire_driver['is_active']==1 && $conditional_timestamp < $driver_updated_at){
+
+                    $shared_route_flag=true;
+                    
+                    $current_ride_route_coordinates=null;
+                    //get line string from helper
+                    $current_ride_route_coordinates = get_line_string($pick_lat, $pick_lng, $drop_lat, $drop_lng);
+
+                    if($current_ride_route_coordinates!=null){
+
+                        $driver = Driver::where('id',$fire_driver['id'])->first();
+                        
+                        $shared_rides = $driver->requestDetail()
+                                ->where('is_cancelled', false)
+                                ->where('is_completed', false)
+                                ->where('shared_ride', true)
+                                ->get();
+
+                        if(count($shared_rides)){
+
+                            $shared_route_flag=false;
+                        }
+
+                        foreach ($shared_rides as $key => $shared_ride) {
+                            
+                            $shared_ride_route_coordinates=null;
+                                
+                            $shared_ride_route_coordinates = get_line_string($fire_driver['l'][0],$fire_driver['l'][1], $shared_ride->drop_lat ,$shared_ride->drop_lng);
+
+                            if($shared_ride_route_coordinates != null){
+
+                                $current_ride_points = collect($current_ride_route_coordinates->getPoints())->map(fn($p) => [$p->getLat(), $p->getLng()]);
+                                $shared_ride_points = collect($shared_ride_route_coordinates->getPoints())->map(fn($p) => [$p->getLat(), $p->getLng()]);
+
+                                // tolerance in meters
+                                $tolerance = 50;
+
+                                foreach ($shared_ride_points as $sPoint) {
+                                    foreach ($current_ride_points as $cPoint) {
+                                        if (haversineDistance($sPoint, $cPoint) <= $tolerance) {
+                                            $shared_route_flag = true;
+                                            break 3;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    $distance = distance_between_two_coordinates($pick_lat,$pick_lng,$fire_driver['l'][0],$fire_driver['l'][1],'K');
+
+                    $driver = Driver::where('id',$fire_driver['id'])->first();
+                    $shared_capacity_flag = ($type_Capacity - $driver->occupied_seats) >= $request_detail->seats_taken;
 
 
-                $distance = distance_between_two_coordinates($pick_lat,$pick_lng,$fire_driver['l'][0],$fire_driver['l'][1],'K');
+                    if($shared_route_flag && $shared_capacity_flag && $distance <= $driver_search_radius){
 
-                if($distance <= $driver_search_radius){
+                        $firebase_drivers[$fire_driver['id']]['distance']= $distance;
 
-                    $firebase_drivers[$fire_driver['id']]['distance']= $distance;
+                    }
 
                 }
+            }else{
 
-            }elseif($flag && array_key_exists('vehicle_types',$fire_driver)  && in_array($vehicle_type, $fire_driver['vehicle_types']) && $fire_driver['is_active']==1 && $fire_driver['is_available']==1 && $conditional_timestamp < $driver_updated_at)
-                {
+                if($flag && array_key_exists('vehicle_type',$fire_driver) && $fire_driver['vehicle_type']==$vehicle_type && $fire_driver['is_active']==1 && $fire_driver['is_available']==1 && $conditional_timestamp < $driver_updated_at){
 
 
-                $distance = distance_between_two_coordinates($pick_lat,$pick_lng,$fire_driver['l'][0],$fire_driver['l'][1],'K');
+                    $distance = distance_between_two_coordinates($pick_lat,$pick_lng,$fire_driver['l'][0],$fire_driver['l'][1],'K');
 
-                if($distance <= $driver_search_radius){
+                    if($distance <= $driver_search_radius){
 
-                    $firebase_drivers[$fire_driver['id']]['distance']= $distance;
+                        $firebase_drivers[$fire_driver['id']]['distance']= $distance;
+
+                    }
+
+                }elseif($flag && array_key_exists('vehicle_types',$fire_driver)  && in_array($vehicle_type, $fire_driver['vehicle_types']) && $fire_driver['is_active']==1 && $fire_driver['is_available']==1 && $conditional_timestamp < $driver_updated_at)
+                    {
+
+
+                    $distance = distance_between_two_coordinates($pick_lat,$pick_lng,$fire_driver['l'][0],$fire_driver['l'][1],'K');
+
+                    if($distance <= $driver_search_radius){
+
+                        $firebase_drivers[$fire_driver['id']]['distance']= $distance;
+
+                    }
 
                 }
 
@@ -248,14 +316,11 @@ trait FetchDriversFromFirebaseHelpers
                 })->pluck('driver_id')->toArray();
 
 
-                // $nearest_drivers = Driver::where('active', 1)->where('approve', 1)->where('available', 1)->whereIn('id', $nearest_driver_ids)->whereNotIn('id', $meta_drivers)->orderByRaw(DB::raw("FIELD(id, " . implode(',', $nearest_driver_ids) . ")"))->limit(10)->get();
-                
-                // ->where('available', 1)
                 $nearest_drivers = Driver::where('active', 1)
                 ->where('approve', 1)
                 ->whereIn('id', $nearest_driver_ids)
                 ->whereNotIn('id', $meta_drivers)
-                ->orderByRaw("FIELD(id, ?)", [implode(',', $nearest_driver_ids)]) // Corrected usage here
+                ->orderByRaw("FIELD(id, " . implode(',', $nearest_driver_ids) . ")")
                 ->limit(10)
                 ->get();
             

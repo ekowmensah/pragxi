@@ -126,12 +126,23 @@ class PackagesTransformer extends Transformer
         }
     
         // Fetch zone types with associated package type
-        $types = ZoneType::where('zone_id', $zoneDetail->id)
+        $types = ZoneType::active()->where('zone_id', $zoneDetail->id)
+        ->whereHas('vehicleType',function($vehiclequery){
+                        $vehiclequery->active();
+                    })
             ->whereHas('zoneTypePackage', function ($query) use ($package) {
                 $query->where('package_type_id', $package->id);
             })
             ->orderBy('order_number')
             ->get();
+
+            if(request()->has('driver_vehicle_type')){
+
+            $vehicleTypes = (array) request()->input('driver_vehicle_type');
+            $types = ZoneType::active()->whereHas('vehicleType',function($vehiclequery)use($vehicleTypes){
+                        $vehiclequery->whereIn('id', $vehicleTypes)->active();
+                    })->get();
+        }
     
         $zoneTypes = [];
         $user = auth()->user();

@@ -60,6 +60,7 @@ export default {
       code: props.promo ? props.promo.code : '',
       minimum_trip_amount: props.promo ? props.promo.minimum_trip_amount : '',
       maximum_discount_amount: props.promo ? props.promo.maximum_discount_amount : '',
+      cummulative_maximum_discount_amount: props.promo ? props.promo.cummulative_maximum_discount_amount : '',
       discount_percent: props.promo ? props.promo.discount_percent : '',
       uses_per_user: props.promo ? props.promo.uses_per_user : '',
       user_id: props.promo ? props.promo.user_id : [],
@@ -216,6 +217,20 @@ export default {
                   </div>
                   <div class="col-md-6">
                     <div class="mb-3">
+                      <label for="select_transport_type" class="form-label">{{ $t("transport_type") }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <select id="transport_type" class="form-select" v-model="form.transport_type">
+                        <option disabled value="">{{ $t("select") }}</option>
+                        <option value="taxi">{{ $t("taxi") }}</option>
+                        <option value="delivery">{{ $t("delivery") }}</option>
+                        <option value="both">{{ $t("all") }}</option>
+                      </select>
+                      <span v-for="(error, index) in errors.transport_type" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
                       <label for="select_users" class="form-label">{{ $t("users") }}
                         <span class="text-danger">*</span>
                       </label>
@@ -244,20 +259,6 @@ export default {
                       class="form-check-input" :checked="form.user_id? form.user_id.length > 0 : false">
                     </div>
                   </div>
-                  <div class="col-md-6">
-                    <div class="mb-3">
-                      <label for="select_transport_type" class="form-label">{{ $t("transport_type") }}
-                        <span class="text-danger">*</span>
-                      </label>
-                      <select id="transport_type" class="form-select" v-model="form.transport_type">
-                        <option disabled value="">{{ $t("select") }}</option>
-                        <option value="taxi">{{ $t("taxi") }}</option>
-                        <option value="delivery">{{ $t("delivery") }}</option>
-                        <option value="both">{{ $t("all") }}</option>
-                      </select>
-                      <span v-for="(error, index) in errors.transport_type" :key="index" class="text-danger">{{ error }}</span>
-                    </div>
-                  </div>
                   <div class="col-sm-6">
                     <div class="mb-3">
                       <label for="code" class="form-label">{{ $t("code") }}
@@ -283,6 +284,15 @@ export default {
                       </label>
                       <input type="text" class="form-control" :placeholder="$t('enter_maximum_discount_amount')" id="maximum_discount_amount" v-model="form.maximum_discount_amount" />                   
                       <span v-for="(error, index) in errors.maximum_discount_amount" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="mb-3">
+                      <label for="cummulative_maximum_discount_amount" class="form-label">{{ $t("cummulative_maximum_discount_amount") }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input type="text" class="form-control" :placeholder="$t('enter_cummulative_maximum_discount_amount')" id="cummulative_maximum_discount_amount" v-model="form.cummulative_maximum_discount_amount" />                   
+                      <span v-for="(error, index) in errors.cummulative_maximum_discount_amount" :key="index" class="text-danger">{{ error }}</span>
                     </div>
                   </div>
                   <div class="col-sm-6">

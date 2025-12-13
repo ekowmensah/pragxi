@@ -53,6 +53,7 @@ class CarMakeAndModelController extends BaseController
     *      "enable_user_referral_earnings": null,
     *      "enable_driver_referral_earnings": null,
     *      "firebase_otp_enabled": false
+    *      "enable_email_login": "1",
     * }
     */
     public function getAppModule()
@@ -65,14 +66,40 @@ class CarMakeAndModelController extends BaseController
         $firebase_otp_enabled =  get_sms_settings('enable_firebase_otp');
 
         $firebase_otp_enabled =  get_sms_settings('enable_firebase_otp');
-// referral
+        // referral
         $enable_user_referral_earnings =  get_settings('enable_user_referral_earnings');
 
         $enable_driver_referral_earnings =  get_settings('enable_driver_referral_earnings');
 
+        // email login
+        $enable_email_login =  get_settings('enable_email_login');
+        // user sign-in
+        $enable_user_sign_in_email_otp = get_settings('enable_user_sign_in_email_otp');
+        $enable_user_sign_in_email_password = get_settings('enable_user_sign_in_email_password');
+        $enable_user_sign_in_mobile_otp = get_settings('enable_user_sign_in_mobile_otp');
+        $enable_user_sign_in_mobile_password = get_settings('enable_user_sign_in_mobile_password');
+        //user sign-up
+        // $enable_user_sign_up_email_otp = get_settings('enable_user_sign_up_email_otp');
+        // $enable_user_sign_up_email_password = get_settings('enable_user_sign_up_email_password');
+        // $enable_user_sign_up_mobile_otp = get_settings('enable_user_sign_up_mobile_otp');
+        // $enable_user_sign_up_mobile_password = get_settings('enable_user_sign_up_mobile_password');
+        //driver sign-in
+        $enable_driver_sign_in_email_otp = get_settings('enable_driver_sign_in_email_otp');
+        $enable_driver_sign_in_email_password = get_settings('enable_driver_sign_in_email_password');
+        $enable_driver_sign_in_mobile_otp = get_settings('enable_driver_sign_in_mobile_otp');
+        $enable_driver_sign_in_mobile_password = get_settings('enable_driver_sign_in_mobile_password');
+        // owner sign-in //
+        $enable_owner_sign_in_email_otp = get_settings('enable_owner_sign_in_email_otp');
+        $enable_owner_sign_in_email_password = get_settings('enable_owner_sign_in_email_password');
+        $enable_owner_sign_in_mobile_otp = get_settings('enable_owner_sign_in_mobile_otp');
+        $enable_owner_sign_in_mobile_password = get_settings('enable_owner_sign_in_mobile_password');
 
-
-        
+        $enable_user_email_login = get_settings('enable_user_email_login');
+        $enable_user_mobile_login = get_settings('enable_user_mobile_login');
+        $enable_driver_email_login = get_settings('enable_driver_email_login');
+        $enable_driver_mobile_login = get_settings('enable_driver_mobile_login');
+        $enable_owner_email_login = get_settings('enable_owner_email_login');
+        $enable_owner_mobile_login = get_settings('enable_owner_mobile_login');
 
         $firebase_otp = false;
 
@@ -81,12 +108,36 @@ class CarMakeAndModelController extends BaseController
             $firebase_otp = true;
         }
 
-
         return response()->json(['success'=>true,"message"=>'success','enable_owner_login'=>$enable_owner_login,
                                 'enable_email_otp'=>$enable_email_otp,
                                 'enable_user_referral_earnings'=>$enable_user_referral_earnings,
                                 'enable_driver_referral_earnings'=>$enable_driver_referral_earnings,
-                                'firebase_otp_enabled'=>$firebase_otp]);
+                                'firebase_otp_enabled'=>$firebase_otp,
+                                'enable_email_login'=>$enable_email_login,
+                                'enable_user_sign_in_email_otp'=>$enable_user_sign_in_email_otp,
+                                'enable_user_sign_in_email_password'=>$enable_user_sign_in_email_password,
+                                'enable_user_sign_in_mobile_otp'=>$enable_user_sign_in_mobile_otp,
+                                'enable_user_sign_in_mobile_password'=>$enable_user_sign_in_mobile_password,
+                                // 'enable_user_sign_up_email_otp'=>$enable_user_sign_up_email_otp,
+                                // 'enable_user_sign_up_email_password'=>$enable_user_sign_up_email_password,
+                                // 'enable_user_sign_up_mobile_otp'=>$enable_user_sign_up_mobile_otp,
+                                // 'enable_user_sign_up_mobile_password'=>$enable_user_sign_up_mobile_password,
+                                'enable_driver_sign_in_email_otp'=>$enable_driver_sign_in_email_otp,
+                                'enable_driver_sign_in_email_password'=>$enable_driver_sign_in_email_password,
+                                'enable_driver_sign_in_mobile_otp'=>$enable_driver_sign_in_mobile_otp,
+                                'enable_driver_sign_in_mobile_password'=>$enable_driver_sign_in_mobile_password,
+                                'enable_owner_sign_in_email_otp'=>$enable_owner_sign_in_email_otp,
+                                'enable_owner_sign_in_email_password'=>$enable_owner_sign_in_email_password,
+                                'enable_owner_sign_in_mobile_otp'=>$enable_owner_sign_in_mobile_otp,
+                                'enable_owner_sign_in_mobile_password'=>$enable_owner_sign_in_mobile_password,
+                                'enable_user_email_login' =>$enable_user_email_login,
+                                'enable_user_mobile_login' =>$enable_user_mobile_login,
+                                'enable_driver_email_login' =>$enable_driver_email_login,
+                                'enable_driver_mobile_login' =>$enable_driver_mobile_login,
+                                'enable_owner_email_login' =>$enable_owner_email_login,
+                                'enable_owner_mobile_login' =>$enable_owner_mobile_login
+
+                            ]);
     }
 
 

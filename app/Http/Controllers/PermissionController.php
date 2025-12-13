@@ -126,6 +126,9 @@ class PermissionController extends Controller
             PermissionSlug::DISPATHCER_ONGOING_REQUEST_VIEW ,
             PermissionSlug::DISPATHCER_ONGOING_REQUEST_CANCEL ,
             PermissionSlug::DISPATHCER_ONGOING_REQUEST_ASSIGN ,
+            PermissionSlug::DISPATHCER_CHAT,
+            PermissionSlug::DISPATHCER_SCHEDULED_RIDES,
+            PermissionSlug::DISPATHCER_REQUEST_ENQUIRY,
         ];
         $permissions = Permission::whereNotIn('slug',$otherPermissions )->pluck('slug')->all();
         $permissions[] = 'super-admin';

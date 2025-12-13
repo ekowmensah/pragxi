@@ -293,7 +293,7 @@ class TripRequestController extends StripeController
         $update_parms['cancelled_at'] = date('Y-m-d H:i:s');
         $update_parms['cancel_method'] = 0;
         if($requestmodel->driver_id){
-            Driver::where('id',$requestmodel->driver_id)->update(['available'=>true]);
+            Driver::where('id',$requestmodel->driver_id)->update(['available'=>true,'occupied_seats'=>0]);
         }
         if($requestmodel->driverDetail)
         {

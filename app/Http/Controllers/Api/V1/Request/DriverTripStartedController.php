@@ -98,7 +98,6 @@ class DriverTripStartedController extends BaseController
                 if ($notification && $notification->push_notification == 1) {
                      // Determine the user's language or default to 'en'
                     $userLang = $user->lang ?? 'en';
-                    // dd($userLang);
     
                     // Fetch the translation based on user language or fall back to 'en'
                     $translation = \DB::table('notification_channels_translations')

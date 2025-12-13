@@ -13,7 +13,6 @@ import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import search from "@/Components/widgets/search.vue";
 import searchbar from "@/Components/widgets/searchbar.vue";
-import { integer } from '@vuelidate/validators';
 import { useSharedState } from '@/composables/useSharedState'; // Import the composable
 import { mapGetters } from 'vuex';
 import { layoutComputed } from "@/state/helpers";
@@ -54,30 +53,27 @@ export default {
     props: {
         successMessage: String,
         alertMessage: String,
-        owners: Object,
         types: Object,
-        results: Object,
         owner: Object,
-        serviceLocations: Object,
-
-
-
     },
     setup(props) {
         const { t } = useI18n();
         const {selectedLocation } = useSharedState();
         const searchTerm = ref("");
-        const  owners = ref(props.owners);
-        const  owner = ref(props.owner);
+        const owners = ref({});
         const filter = useForm({
             approve: 1,
-            driver_service_location:  "all",
+            driver_service_location: props.owner ? props.owner.service_location_id :"all",
             owner_id: null,
             transport_type: 'all',
             fleet_vehicle_type: [],
             limit:10
         });
-        const ownerSearch =  ref("");
+
+        const ownerFilter = useForm({
+            owner_service_location: props.owner ? props.owner.service_location_id :"all",
+            search: null,
+        });
         const results = ref({}); // Spread the results to make them reactive
         const paginator = ref({}); // Spread the results to make them reactive
         const modalShow = ref(false);
@@ -136,6 +132,8 @@ export default {
             console.log("value",value);
             filter.driver_service_location = value;
             fetchDatas();
+            ownerFilter.owner_service_location = value;
+            fetchOwners();
         });
         const clearFilter = () => {
             filter.reset();
@@ -145,9 +143,9 @@ export default {
         };
 
         const inputsearch = (value) => {
-            ownerSearch.value = value;
+            ownerFilter.search = value;
         }
-        watch(() => ownerSearch.value, debounce((newValue) => {
+        watch(() => ownerFilter.search, debounce((newValue) => {
             fetchOwners();
         }, 300));
 
@@ -254,23 +252,10 @@ export default {
 
         const fetchOwners = async () => {
             try {
-                var url;
-                if(ownerSearch.value.length > 0)
-                {
-                    url = `/fleet-drivers/ownerList?search=${ownerSearch.value}`;
-                }else if(filter.service_location_id == 'all')
-                {
-                    url = `/fleet-drivers/ownerList`;
-                }else{
-                    url = `/fleet-drivers/ownerList?service_location_id=${filter.service_location_id}`;
-                }
-                const response = await axios.get(url);
+                const params = ownerFilter.data();
+                const response = await axios.get(`/fleet-drivers/ownerList`, { params });
                 owners.value = response.data.results;
-                if(owners.value.length > 0){
-                    owner.value = owners.value[0];
-                }else{
-                    filter.owner_id = null;
-                }
+                filter.owner_id = null;
             } catch (error) {
                 console.error(('error_fetching_fleet_drivers'), error);
             }
@@ -451,8 +436,8 @@ export default {
                                             <Link class="dropdown-item" :href="`/fleet-drivers/view-profile/${result.id}`">{{ result.name }}</Link>
                                         </td> 
                                         <td>{{ result.service_location_name }}</td> 
-                                        <td>{{ emailFromUser(result) }}</td> 
-                                        <td>{{ mobileFromUser(result) }}</td> 
+                                        <td>{{ result.email }}</td> 
+                                        <td>{{ result.mobile_number }}</td> 
                                         <td>
                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }} - {{ result.vehicle_type_name }}</span>
                                             <span v-else-if="result.transport_type === 'delivery'">{{ $t('delivery') }} - {{ result.vehicle_type_name }}</span>
@@ -612,11 +597,11 @@ export default {
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-phone fs-24"></i></td>
-                                        <td>{{ mobileFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.mobile_number ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-car fs-24"></i></td>
@@ -728,12 +713,12 @@ export default {
                             <option v-for="(location, index) in serviceLocations" :key="location.id" :value="location.id">{{ location.name }}</option>
                         </select>
                     </div> -->
-                    <div class="mb-4">
+                    <div class="mb-4" v-if="owners?.length">
                         <label for="owner-select"
                             class="form-label text-muted text-uppercase fw-semibold mb-3">{{$t("owner")}}</label>
                             <Multiselect
                                 v-model="filter.owner_id"
-                                :options="owners?.map(owner=>({ value: owner.id, label: owner.name }))"
+                                :options="owners.map(owner=>({ value: owner.id, label: owner.name }))"
                                 label="label"
                                 searchable
                                 @search-change="inputsearch"

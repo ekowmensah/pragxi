@@ -446,13 +446,16 @@
 }
 
 .navbar-brand-box {
-    padding: 0 1.3rem;
+    // padding: 0 1.3rem;
     text-align: center;
     transition: all .1s ease-out;
 
     @media (max-width: 767.98px) {
         display: none;
     }
+}
+.navbar-brand-box i {
+     padding: 0 1.3rem;
 }
 
 .hamburger-icon {
@@ -950,7 +953,7 @@
             width: var(--#{$prefix}vertical-menu-width-sm);
             z-index: 1;
             top: 0;
-            background-color: var(--#{$prefix}vertical-menu-bg);
+            // background-color: var(--#{$prefix}vertical-menu-bg);
         }
 
         .logo {

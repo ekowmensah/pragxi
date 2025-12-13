@@ -17,5 +17,6 @@ class SettingCategory
     const CUSTOMIZATION_SETTINGS = 'customization_settings';
     const PEAK_ZONE_SETTINGS = 'peak_zone_settings';
     const TIP_SETTINGS = 'tip_settings';
+    const DRIVER_REFERRAL = 'driver_referral';
 
 }

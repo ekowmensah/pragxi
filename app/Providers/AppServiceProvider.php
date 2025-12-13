@@ -126,6 +126,12 @@ class AppServiceProvider extends ServiceProvider
             $footer_content2 = Setting::whereName('footer_content2')->firstOrNew([]);
             view()->share('footer_content2', $footer_content2->value);
 
+            $dispatcher_sidebar_color = Setting::whereName('dispatcher_sidebar_color')->firstOrNew([]);
+            view()->share('dispatcher_sidebar_color', $dispatcher_sidebar_color);
+
+            $dispatcher_sidebar_txt_color = Setting::whereName('dispatcher_sidebar_txt_color')->firstOrNew([]);
+            view()->share('dispatcher_sidebar_txt_color', $dispatcher_sidebar_txt_color);
+
             $logo = Setting::whereName('logo')->firstOrNew([]);
             view()->share('logo', !empty($logo->value) ? asset('storage/uploads/system-admin/logo/' . $logo->value) : asset('storage/uploads/system-admin/logo/rest.png')); 
 

@@ -96,6 +96,31 @@ class PaymentGatewayController  extends Controller
             'paymongo_environment' => $settings['paymongo_environment'] ?? '',
             'paymongo_test_secret_key' => $settings['paymongo_test_secret_key'] ?? '',
             'paymongo_live_secret_key' => $settings['paymongo_live_secret_key'] ?? '',
+
+            // 'enable_airtel' => filter_var($settings['enable_airtel'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            // 'airtel_environment' => $settings['airtel_environment'] ?? '',
+            // 'airtel_test_client_id' => $settings['airtel_test_client_id'] ?? '',
+            // 'airtel_test_client_secret_key' => $settings['airtel_test_client_secret_key'] ?? '',
+            // 'airtel_live_client_id' => $settings['airtel_live_client_id'] ?? '',
+            // 'airtel_live_client_secret_key' => $settings['airtel_live_client_secret_key'] ?? '',
+
+
+            'enable_paypal' => filter_var($settings['enable_paypal'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'paypal_environment' => $settings['paypal_environment'] ?? '',
+            'paypal_sandbox_client_id' => $settings['paypal_sandbox_client_id'] ?? '',
+            'paypal_sandbox_client_secret' => $settings['paypal_sandbox_client_secret'] ?? '',
+            'paypal_sandbox_app_id' => $settings['paypal_sandbox_app_id'] ?? '',
+            'paypal_client_id' => $settings['paypal_client_id'] ?? '',
+            'paypal_client_secret' => $settings['paypal_client_secret'] ?? '',
+            'paypal_app_id' => $settings['paypal_app_id'] ?? '',
+            'paypal_notify_url' => $settings['paypal_notify_url'] ?? '',
+
+
+            'enable_fedapay' => filter_var($settings['enable_fedapay'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'fedapay_environment' => $settings['fedapay_environment'] ?? '',
+            'fedapay_test_secret_key' => $settings['fedapay_test_secret_key'] ?? '',
+            'fedapay_live_secret_key' => $settings['fedapay_live_secret_key'] ?? '',
+            
         ];
     
         return Inertia::render('pages/payment_gateway/index', [
@@ -187,12 +212,48 @@ class PaymentGatewayController  extends Controller
             'paymongo_test_secret_key' => "sometimes",
             'paymongo_live_secret_key' => "sometimes",
 
+            // 'enable_airtel' => "required",
+            // 'airtel_environment' => "required",
+            // 'airtel_test_client_id' => "sometimes",
+            // 'airtel_test_client_secret_key' => "sometimes",
+            // 'airtel_live_client_id' => "sometimes",
+            // 'airtel_live_client_secret_key' => "sometimes",
+
+
+            'enable_paypal' => "required",
+            'paypal_environment' => "required",
+            'paypal_sandbox_client_id' => "sometimes",
+            'paypal_sandbox_client_secret' => "sometimes",
+            'paypal_sandbox_app_id' => "sometimes",
+            'paypal_client_id' => "sometimes",
+            'paypal_client_secret' => "sometimes",
+            'paypal_app_id' => "sometimes",
+            'paypal_notify_url' => "sometimes",
+
+            'enable_fedapay' => "required",
+            'fedapay_environment' => "required",
+            'fedapay_test_secret_key' => "sometimes",
+            'fedapay_live_secret_key' => "sometimes",
+
         ]);
 
         // dd($settings);
 
         ThirdPartySetting::where('module', 'payment')->delete(); // corrected delete command
 
+        $paypal_settings = [
+            'paypal_environment'=>$request->paypal_environment,
+            'paypal_sandbox_client_id'=>$request->paypal_sandbox_client_id,
+            'paypal_sandbox_client_secret'=>$request->paypal_sandbox_client_secret,
+            'paypal_sandbox_app_id'=>$request->paypal_sandbox_app_id,
+            'paypal_live_client_id'=>$request->paypal_client_id,
+            'paypal_live_client_secret'=>$request->paypal_client_secret,
+            'paypal_live_app_id'=>$request->paypal_app_id,
+            'paypal_notify_url'=>$request->paypal_notify_url,
+        ];
+
+        $this->updateEnvFile($paypal_settings);
+        
 
         foreach ($settings as $key => $setting) 
         {
@@ -205,4 +266,39 @@ class PaymentGatewayController  extends Controller
 
     }
 
+    /**
+     * Update the .env file with new settings.
+     *
+     * @param array $settings
+     * @return void
+     */
+    private function updateEnvFile(array $settings)
+    {
+        // Get the path to the .env file
+        $envPath = base_path('.env');
+
+        // Check if the .env file exists
+        if (file_exists($envPath)) {
+            // Read the current content of the .env file
+            $envContent = file_get_contents($envPath);
+
+            // Update or add each setting in the .env file
+            foreach ($settings as $key => $value) {
+                $envKey = strtoupper($key); // Convert the key to uppercase to match the .env convention
+
+                // Create a regex pattern to match the existing key-value pair
+                $pattern = "/^{$envKey}=[^\r\n]*/m";
+
+                // If the key exists, replace it; otherwise, append the new key-value pair
+                if (preg_match($pattern, $envContent)) {
+                    $envContent = preg_replace($pattern, "{$envKey}={$value}", $envContent);
+                } else {
+                    $envContent .= "\n{$envKey}={$value}";
+                }
+            }
+
+            // Write the updated content back to the .env file
+            file_put_contents($envPath, $envContent);
+        }
+    }
 }

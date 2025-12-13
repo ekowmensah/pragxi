@@ -61,6 +61,7 @@ class OwnerDashBoardController extends BaseController
                                     $query->companyKey();
                                 });
 
+        $total_owners = $total_owners->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($service_location_id && $service_location_id !== 'all'){
             $total_owners = $total_owners->where('service_location_id',$service_location_id);
         }
@@ -78,7 +79,9 @@ class OwnerDashBoardController extends BaseController
                                     $query->companyKey();
                                 });
 
-                                
+        $total_fleets = $total_fleets->whereHas('user', function ($q) use ($service_location_id) {
+            $q->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+        });                  
         if($service_location_id && $service_location_id !== 'all'){
             $total_fleets = $total_fleets->whereHas('user', function ($q) use ($service_location_id) {
                 $q->where('service_location_id',$service_location_id);
@@ -98,7 +101,7 @@ class OwnerDashBoardController extends BaseController
                 ->whereHas('user', function ($query) {
                     $query->companyKey();
                 });
-
+        $total_drivers = $total_drivers->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($service_location_id && $service_location_id !== 'all'){
             $total_drivers = $total_drivers->where('service_location_id',$service_location_id);
         }
@@ -140,6 +143,7 @@ class OwnerDashBoardController extends BaseController
                         ->whereNotNull('requests.owner_id')
                         ->where('requests.is_completed', true);
 
+        $todayEarnings = $todayEarnings->whereIn('service_location_id',get_user_location_ids(auth()->user()));
        if($service_location_id && $service_location_id !== 'all'){
             $todayEarnings = $todayEarnings->where('service_location_id',$service_location_id);
         }
@@ -155,7 +159,7 @@ class OwnerDashBoardController extends BaseController
                                         IFNULL(SUM(CASE WHEN is_completed=0 AND is_cancelled=0 THEN 1 ELSE 0 END), 0) AS today_scheduled,
                                         IFNULL(SUM(CASE WHEN is_cancelled=1 THEN 1 ELSE 0 END), 0) AS today_cancelled
                                     ');
-                                    
+        $todayTrips = $todayTrips->whereIn('service_location_id',get_user_location_ids(auth()->user()));                            
         if($service_location_id && $service_location_id !== 'all'){
             $todayTrips = $todayTrips->where('service_location_id',$service_location_id);
         }
@@ -175,6 +179,7 @@ class OwnerDashBoardController extends BaseController
                             ->whereNotNull('requests.owner_id')
                             ->where('requests.is_completed',true);
 
+        $overallEarnings = $overallEarnings->whereIn('service_location_id',get_user_location_ids(auth()->user()));                            
         if($service_location_id && $service_location_id !== 'all'){
             $overallEarnings = $overallEarnings->where('service_location_id',$service_location_id);
         }
@@ -220,8 +225,8 @@ class OwnerDashBoardController extends BaseController
                         })->sum('total_amount');
                 }else{
 
-                    $earningsData['earnings']['values'][] = RequestBill::whereHas('requestDetail', function ($query) use ($from,$to) {
-                            $query->whereNotNull('owner_id')->whereBetween('trip_start_time', [$from,$to])->whereIsCompleted(true);
+                    $earningsData['earnings']['values'][] = RequestBill::whereHas('requestDetail', function ($query) use ($from,$to,$service_location_id) {
+                            $query->whereNotNull('owner_id')->whereIn('service_location_id',get_user_location_ids(auth()->user()))->whereBetween('trip_start_time', [$from,$to])->whereIsCompleted(true);
                         })->sum('total_amount');
                 }
 
@@ -250,6 +255,7 @@ class OwnerDashBoardController extends BaseController
         )
         ->groupBy('fleets.id', 'fleets.license_number', 'vehicle_types.name');
 
+        $fleetsEarnings = $fleetsEarnings->whereIn('service_location_id',get_user_location_ids(auth()->user()));                            
          if($service_location_id && $service_location_id !== 'all'){
             $fleetsEarnings = $fleetsEarnings->where('service_location_id',$service_location_id)->get();
         }
@@ -273,6 +279,7 @@ class OwnerDashBoardController extends BaseController
         )
         ->groupBy('drivers.id', 'drivers.name');
 
+        $fleetDriverEarnings = $fleetDriverEarnings->whereIn('service_location_id',get_user_location_ids(auth()->user()));                            
          if($service_location_id && $service_location_id !== 'all'){
             $fleetDriverEarnings = $fleetDriverEarnings->where('drivers.service_location_id',$service_location_id)->get();
         }

@@ -37,10 +37,10 @@ class ZoneFilter implements FilterContract {
         $builder->where('name','LIKE','%'.$value.'%');
     }
     public function service_location_id($builder, $value=null) {
+        $builder->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($value !== "all"){
-            $builder->where('service_location_id',$value)->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+            $builder->where('service_location_id',$value);
         }
-
     }
 
 }

@@ -106,6 +106,15 @@ class RequestAcceptRejectController extends StripeController
                 }
             }
 
+            if($request_detail->shared_ride){
+                $occupied_seats = $driver->occupied_seats ?? 0;
+                $occupied_seats += $request_detail->seats_taken;
+                $driver->update(['occupied_seats' => $occupied_seats]);
+            }
+
+            if($request_detail->is_trip_meter){
+                $updated_params['accepted_ride_fare'] = $request_detail->request_eta_amount;
+            }
             if($driver->owner_id!=null)
             {
                 // Log::info("--------Accepted_Fleet_driver--------");
@@ -266,7 +275,13 @@ class RequestAcceptRejectController extends StripeController
     */
     public function validateRequestDetail($request_detail)
     {
-        if ($request_detail->is_driver_started && $request_detail->driver_id!=auth()->user()->driver->id) {
+        $driver = auth()->user()->driver;
+        if($driver->requestDetail()->where('is_cancelled', false)->where('is_completed', false)->where('is_driver_started',true)->exists() && get_settings('enable_second_ride_for_driver') == 0){
+            RequestMeta::where('driver_id', $driver->id)->delete();
+            $this->throwCustomException('driver accepted another request');
+        }
+
+        if ($request_detail->driver_id && $request_detail->driver_id!=auth()->user()->driver->id) {
             
             RequestMeta::where('request_id', $request_detail->id)->delete();
 

@@ -17,7 +17,10 @@ class ZoneTypePackage extends Model
 
       protected $fillable = [
         'zone_type_id','base_price','package_type_id','distance_price_per_km','time_price_per_min',
-        'cancellation_fee','free_distance','free_min','zone_id'
+        'cancellation_fee','free_distance','free_min','zone_id',
+        'admin_commission_type','admin_commission','service_tax',
+        'admin_commission_type_from_driver', 'admin_commission_from_driver',
+        'admin_commission_type_from_owner', 'admin_commission_from_owner',
     ];
 
     /**
@@ -46,10 +49,6 @@ class ZoneTypePackage extends Model
         return $this->belongsTo(PackageType::class, 'package_type_id', 'id');
     }
 
-    public function PackageName()
-    {
-    	return $this->hasOne(\App\Models\Master\PackageType::class, 'id','package_type_id');
-    }
     /**
      * The zone type that belongs to.
      * @tested

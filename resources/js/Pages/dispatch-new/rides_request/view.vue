@@ -494,6 +494,14 @@ export default {
                                         <h6 class="mb-0">{{ preference.name }} {{ index+1 == result.requestPreferences?.data.length ? '': ',' }}</h6>
                                     </div>
                                 </div>
+                                <div class="d-flex align-items-center mb-2" v-if="result.shared_ride">
+                                    <div class="flex-shrink-0">
+                                        <p class="text-muted mb-0">{{$t("occupants")}}:</p>
+                                    </div>
+                                    <div class="flex-grow-1 ms-2">
+                                        <h6 class="mb-0">{{ result.seats_taken }}</h6>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

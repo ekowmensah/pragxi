@@ -107,6 +107,12 @@ class LoginController extends ApiController
         // dd($request->all());
         return $this->loginUserAccountSPA($request, Role::DISPATCHER);
     }
+
+    public function loginDispatchProUsers(AdminLoginRequest $request)
+    {
+        // dd($request->all());
+        return $this->loginUserAccountSPA($request, Role::DISPATCHER);
+    }
     // public function loginFleetowners(AdminLoginRequest $request)
     // {
     //     // dd($request->all());    
@@ -670,7 +676,9 @@ class LoginController extends ApiController
     {
         // dd($user->hasRole('owner'));
         auth('web')->login($user, $remember);
+        $user_role = $user->roles->first();
         session(['module' => "transport"]);
+        // session(['module' => $user_role->slug]);
 
         return $this->respondSuccess();
 
@@ -746,6 +754,10 @@ class LoginController extends ApiController
 
         $dispatcher_url = Setting::where('name','dispatcher_login')->pluck('value')->first();
 
+        $dispatcher_pro_url = Setting::where('name','dispatcher_login_pro')->pluck('value')->first();
+
+        $dispathcer_addons = Setting::whereName('dispatcher-addons')->pluck('value')->first();
+
 
         $host_name = request()->getHost();
 
@@ -759,9 +771,16 @@ class LoginController extends ApiController
             return Inertia::render('Auth/Login');  
             
         }else if($redirect==$dispatcher_url){
-
             return Inertia::render('Auth/DispatchLogin');
 
+        }else if($redirect == $dispatcher_pro_url){
+
+            if($dispathcer_addons == 1){
+              return Inertia::render('Auth/DispatchProLogin');
+            }
+            else{
+                return Inertia::render('Auth/DispatchLogin');
+            }
         }else if($redirect==$owner_url){
 
             return Inertia::render('Auth/OwnerLogin');

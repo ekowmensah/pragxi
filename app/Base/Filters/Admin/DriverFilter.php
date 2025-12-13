@@ -19,7 +19,9 @@ class DriverFilter implements FilterContract {
 	 */
 	public function filters() {
 		return [
-			'approve','service_location_id','transport_type','vehicle_type','owner_id','fleet_vehicle_type','driver_id','driver_service_location','upload_pending','document_status',
+			'approve','service_location_id','transport_type','vehicle_type',
+            'owner_id','fleet_vehicle_type','driver_id','driver_service_location',
+            'upload_pending','document_status','subscription',
 		];
 	}
     /**
@@ -46,8 +48,9 @@ class DriverFilter implements FilterContract {
     }
     public function driver_service_location($builder,$value="all")
     {
+         $builder->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($value !== "all"){
-            $builder->where('service_location_id',$value)->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+            $builder->where('service_location_id',$value);
         }
     }
     public function transport_type($builder,$value='both')
@@ -97,5 +100,17 @@ class DriverFilter implements FilterContract {
                 $query->where('document_status' , DriverDocumentStatus::UPLOADED_AND_WAITING_FOR_APPROVAL);
             }])->having('valid_count', '>=', $needed_count);
         }
+    }
+
+    public function subscription($builder,$value=null)
+    {
+        if($value == 'subscribed'){
+            $builder->where('is_subscribed',true);
+        }elseif ($value == 'expired') {
+            $builder->where('is_subscribed',false)->whereNotNull('subscription_detail_id');
+        }else{
+            $builder->where('is_subscribed',false)->whereNull('subscription_detail_id');
+        }
+
     }
 }

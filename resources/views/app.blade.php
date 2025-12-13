@@ -75,6 +75,8 @@
     --landing_header_act_text: {{ $landing_header_active_text_color -> value }};
     --landing_footer_bg: {{ $landing_footer_bg_color -> value }};
     --landing_footer_text: {{ $landing_footer_text_color -> value }};
+    --dispatcher_sidebar_color: {{ $dispatcher_sidebar_color -> value }};
+    --dispatcher_sidebar_txt_color: {{ $dispatcher_sidebar_txt_color -> value }};
 }
 </style>
 

@@ -469,10 +469,60 @@ export default {
           </div>
         </li>
         <li class="nav-item" v-if="permissions.includes('referral-settings-view')">
-              <Link class="nav-link menu-link" href="/referral-settings">
-                  <i class="bx bx-share-alt"></i> <span data-key="t-dashboard">{{ $t("referral-settings") }}</span>
-              </Link>
-          </li>
+         <a class="nav-link menu-link" href="#referralMenu" data-bs-toggle="collapse" role="button"
+            aria-expanded="false" aria-controls="referralMenu">
+            <i class="bx bx-share-alt"></i>
+            <span>{{ $t("referral-management") }}</span>
+          </a>
+          <div class="collapse menu-dropdown" id="referralMenu">
+            <ul class="nav nav-sm flex-column">
+              <!-- Referral Dashboard -->
+              <li class="nav-item" v-if="permissions.includes('referral-dashboard-view')">
+                <Link href="/referral-dashboard" class="nav-link">
+                  {{ $t("referral-dashboard") }}
+                </Link>
+              </li>
+              <!-- Referral Settings -->
+              <li class="nav-item" v-if="permissions.includes('referral-settings-view')">
+                <Link href="/referral-settings" class="nav-link">
+                  {{ $t("user-referral-settings") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('driver-referral-settings-view')">
+                <Link href="/driver-referral-settings" class="nav-link">
+                  {{ $t("driver-referral-settings") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('referral-transaltion-view')">
+                <Link href="/referral-translation" class="nav-link">
+                  {{ $t("referral-translation") }}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <!-- <li class="nav-item" v-if="permissions.includes('agent-management')">
+         <a class="nav-link menu-link" href="#agentMenu" data-bs-toggle="collapse" role="button"
+            aria-expanded="false" aria-controls="agentMenu">
+            <i class="ri-user-settings-line"></i>
+            <span>{{ $t("agent_management") }}</span>
+          </a>
+          <div class="collapse menu-dropdown" id="agentMenu">
+            <ul class="nav nav-sm flex-column">
+              <li class="nav-item" v-if="permissions.includes('view-agents')">
+                <Link href="/agents" class="nav-link">
+                  {{ $t("agents") }}
+                </Link>
+              </li>
+              <li class="nav-item" v-if="permissions.includes('agent-commission-view')">
+                <Link href="/agent-commission" class="nav-link">
+                  {{ $t("agent_commission") }}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </li>   -->
+
         <!-- <li class="nav-item" v-if="permissions.includes('loyalty-rewards')">
           <a class="nav-link menu-link" href="#loyalty" data-bs-toggle="collapse" role="button"
             aria-expanded="false" aria-controls="loyalty">
@@ -577,6 +627,10 @@ export default {
                   {{ $t("delete-request-owners") }}
                 </Link>
               </li>
+                <li class="nav-item" v-if="permissions.includes('owner-booking')">
+                <Link class="nav-link" href="/owner/bookride"><span data-key="t-owner-booking">{{ $t("bookings") }}</span>
+                </Link>
+            </li>
             </ul>
           </div>
         </li>
@@ -615,7 +669,7 @@ export default {
               </li>
               <li class="nav-item" v-if="permissions.includes('fleet-report')">
                 <Link href="/report/fleet-report" class="nav-link" data-key="t-fleet-report">
-                  {{ $t("fleet-report") }}
+                  {{ $t("fleet_finance_report") }}
                 </Link>
               </li>              
             </ul>
@@ -785,6 +839,22 @@ export default {
               <li class="nav-item" v-if="permissions.includes('notification-channel-view')">
                 <Link href="/notification-channel" class="nav-link" data-key="t-notification-channel">
                   {{ $t("notification-channel") }}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <li class="nav-item" v-if="permissions.includes('addons')">
+          <a class="nav-link menu-link" href="#addons" data-bs-toggle="collapse" role="button"
+            aria-expanded="false" aria-controls="cms">
+            <i class="ri-add-circle-line"></i>
+            <span data-key="t-addons">{{ $t("addons") }}</span>
+          </a>
+          <div class="collapse menu-dropdown" id="addons">
+            <ul class="nav nav-sm flex-column">
+              <li class="nav-item" v-if="permissions.includes('dispathcer_addons')">
+                <Link href="/dispatcher-addons" class="nav-link" data-key="t-dispathcer_addons">
+                  {{ $t("dispatcher-addons") }}
                 </Link>
               </li>
             </ul>

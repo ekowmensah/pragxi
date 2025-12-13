@@ -329,11 +329,11 @@ export default {
                             <div class="col-sm-6 mt-4">                               
                                 <div class=" d-flex align-items-center ">
                                     <i class=" ri-phone-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{mobileFromUser(user)}}</span>
+                                    <span>{{user.mobile_number}}</span>
                                 </div>                                
                                 <div class=" d-flex align-items-center ">
                                     <i class="ri-mail-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{emailFromUser(user)}}</span>
+                                    <span>{{user.email}}</span>
                                 </div>  
                                 <div class=" d-flex align-items-center ">
                                     <i class="  ri-logout-box-r-line" style="font-size:20px"></i> &nbsp;&nbsp;

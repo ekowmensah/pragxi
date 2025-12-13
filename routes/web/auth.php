@@ -10,6 +10,7 @@ Route::controller(LoginController::class)->group(function () {
     Route::post('admin-login','loginWebUsers')->name('spa-admin-login');
     Route::post('owner-login','loginFleetowners')->name('spa-owner-login');
     Route::post('dispatch-login','loginDispatchUsers')->name('spa-dispatcher-login');
+    Route::post('dispatch-pro-login','loginDispatchProUsers')->name('spa-dispatcher-pro-login');
 
 });
 

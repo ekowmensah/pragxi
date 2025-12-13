@@ -3,7 +3,7 @@ import { Head, useForm, router } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
 import Pagination from "@/Components/Pagination.vue";
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import axios from "axios";
 import imageUpload from "@/Components/widgets/imageUpload.vue";
 import flatPickr from "vue-flatpickr-component";
@@ -37,8 +37,8 @@ export default {
       trip_status: "0", // Default to "completed"
       select_date_option: "",
       file_format: '',
-      owner: null,
-      fleet_id: null,
+      owner: '',
+      fleet_id: '',
     });
 
     const fleets = ref([]);
@@ -129,6 +129,14 @@ export default {
       return '';
     });
 
+    onMounted(() => {
+      if(props.owners?.length == 1){
+        form.owner = props.owners[0].id;
+      }
+      if(form.owner){
+        fetchFleets(form.owner);
+      }
+    })
     const rangeDateconfig = {
       mode: "range",
       dateFormat: "d M, Y",
@@ -146,7 +154,6 @@ export default {
       errors,
       formattedDate,
       rangeDateconfig,
-      owners: props.owners,
       fleets,
       fetchFleets,
       loading,
@@ -173,7 +180,7 @@ export default {
               <FormValidation :form="form" :rules="validationRules" ref="validationRef">
                 <div class="row">
                   <!-- Transport Type -->
-                <div class="col-sm-6">
+                <div class="col-sm-6" v-if="owners?.length > 1">
                     <div class="mb-3">
                         <label for="owner" class="form-label">{{$t("owner")}}</label>
                         <select id="owner" class="form-select" v-model="form.owner">

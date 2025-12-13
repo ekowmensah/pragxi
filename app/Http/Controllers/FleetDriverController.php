@@ -52,24 +52,44 @@ class FleetDriverController extends BaseController
     }
     public function index() 
     {
-        $location = ServiceLocation::active()->get();
         $types = VehicleType::active()->get();
-        $owners = Owner::where('approve',true)->where('service_location_id',$location[0]->id)->limit(10)->get();
+        $owner = null;
+        if(auth()->user()->owner()->exists())
+        {
+            $owner = auth()->user()->owner;
+        }
+
       
         return Inertia::render('pages/fleet_drivers/approved_drivers/index',[
-            'types' => $types
+            'types' => $types,
+            'owner' => $owner,
         ]);
     }
     public function pendingIndex() {
         // $location = ServiceLocation::active()->get();
         $types = VehicleType::active()->get();
+
+        $owner = null;
+        if(auth()->user()->owner()->exists())
+        {
+            $owner = auth()->user()->owner;
+        }
+
         return Inertia::render('pages/fleet_drivers/pending_drivers/index',[
-            'types' => $types
+            'types' => $types,
+            'owner' => $owner,
         ]);
     }
 
     public function listDrivers(QueryFilterContract $queryFilter)
     {
+        $transport_type_null_drivers = Driver::whereNotNull('owner_id')->whereNull('transport_type')->get();
+        foreach ($transport_type_null_drivers as $key => $driver) {
+            if(!$driver->transport_type){
+                $driver->update(['transport_type'=>Owner::find($driver->owner_id)->transport_type]);
+            }
+        }
+
         $query = Driver::whereNotNull('owner_id')->orderBy('created_at','DESC');
 
         if(auth()->user()->hasRole('owner'))
@@ -86,14 +106,15 @@ class FleetDriverController extends BaseController
             'results' => $results,
         ]);
     }
-    public function listOwnersByLocation(Request $request)
+    public function listOwnersByLocation(QueryFilterContract $queryFilter)
     {
-        if($request->search){
-            $query = Owner::where('approve',true)->where('name','LIKE','%'.$request->search.'%');
+        if(auth()->user()->hasRole('owner')){
+            $results = [];
         }else{
-            $query = Owner::where('approve',true)->where('service_location_id',$request->service_location_id);
+            $query = Owner::query()->orderBy('created_at','DESC');
+            $results = $queryFilter->builder($query)->customFilter(new OwnerFilter)->get();
         }
-        $results = $query->get();
+
         return response()->json(['results' => $results]);
     }
 
@@ -111,18 +132,28 @@ class FleetDriverController extends BaseController
     }
     
 
-    public function create(Owner $owner)
+    public function create()
     {
         $country = Country::active()->get();
         // $location = ServiceLocation::active()->get();
-        $location = get_user_locations(auth()->user());
-
         $countries = fractal($country, new CountryTransformer);
         $result = json_decode($countries->toJson(),true);
+
+        $owner = null;
+        if(auth()->user()->owner()->exists())
+        {
+            $owner = auth()->user()->owner;
+            $location = [];
+        }else{
+            $owner = null;
+            $location = get_user_locations(auth()->user());
+        }
+        
         return Inertia::render('pages/fleet_drivers/approved_drivers/create',[
             'owner'=>$owner,
             'countries'=>$result['data'],
-            'serviceLocation'=>$location]);
+            'serviceLocation'=>$location,
+        ]);
     }
 
     public function store(Request $request)
@@ -170,6 +201,7 @@ class FleetDriverController extends BaseController
         
         $user = User::create($user_created_params);
         $created_params['user_id'] = $user->id;
+        $created_params['transport_type'] = Owner::find($request->owner_id)->transport_type;
         $driver = Driver::create($created_params);
         $driver->driverWallet()->create(['amount_added'=>0]);
         $user->attachRole('driver');
@@ -184,7 +216,16 @@ class FleetDriverController extends BaseController
         $query = Country::active()->get();
 
         // $location = ServiceLocation::active()->get();
-         $location = get_user_locations(auth()->user());
+
+        $owner = null;
+        if(auth()->user()->owner()->exists())
+        {
+            $owner = auth()->user()->owner;
+            $location = [];
+        }else{
+            $owner = null;
+            $location = get_user_locations(auth()->user());
+        }
 // dd($driver);
 
         $countries = fractal($query, new CountryTransformer);
@@ -197,12 +238,9 @@ class FleetDriverController extends BaseController
         $default_flag = $default_country->flag;
 
         return Inertia::render('pages/fleet_drivers/approved_drivers/create',[
-            'owner'=>$driver->owner,
+            'owner'=>$owner,
             'driver'=>$driver,
             'countries'=>$result['data'],
-            'default_dial_code'=>$default_dial_code,
-            'default_flag'=>$default_flag,
-            'default_country_id'=>$default_country_id,
             'serviceLocation'=>$location
         ]);
     }

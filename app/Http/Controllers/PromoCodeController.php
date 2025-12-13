@@ -11,6 +11,8 @@ use App\Models\Admin\ServiceLocation;
 use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Base\Filters\Admin\PromoFilter;
 use App\Base\Filters\Admin\UserFilter;
+use App\Models\Request\Request as RequestModel;
+use App\Base\Filters\Admin\RequestFilter;
 
 
 use Illuminate\Http\Request;
@@ -41,6 +43,7 @@ class PromoCodeController extends Controller
             'code' => 'required|string',
             'minimum_trip_amount' => 'required|numeric',
             'maximum_discount_amount' => 'required|numeric',
+            'cummulative_maximum_discount_amount' => 'required|numeric',
             'discount_percent' => 'required|numeric',
             'uses_per_user' => 'required|numeric',
             'user_specific' => 'required|boolean',
@@ -60,6 +63,7 @@ class PromoCodeController extends Controller
             'code' => $validatedData['code'],
             'minimum_trip_amount' => $validatedData['minimum_trip_amount'],
             'maximum_discount_amount' => $validatedData['maximum_discount_amount'],
+            'cummulative_maximum_discount_amount' => $validatedData['cummulative_maximum_discount_amount'],
             'discount_percent' => $validatedData['discount_percent'],
             'uses_per_user' => $validatedData['uses_per_user'],
             'service_location_id' => $validatedData['service_location_id'],
@@ -68,6 +72,7 @@ class PromoCodeController extends Controller
             'to' => $toDate,
         ];
         $promoCode = Promo::create($promo_params);
+       //dd($promoCode->cummulative_maximum_discount_amount);
 
         if($validatedData['user_specific']){
             foreach ($request->user_id as $user_id)
@@ -131,6 +136,7 @@ class PromoCodeController extends Controller
             'code' => 'required|string',
             'minimum_trip_amount' => 'required|numeric',
             'maximum_discount_amount' => 'required|numeric',
+            'cummulative_maximum_discount_amount' => 'required|numeric',
             'discount_percent' => 'required|numeric',
             'uses_per_user' => 'required|numeric',
             'user_specific' => 'required|boolean',
@@ -154,13 +160,17 @@ class PromoCodeController extends Controller
             'code' => $validatedData['code'],
             'minimum_trip_amount' => $validatedData['minimum_trip_amount'],
             'maximum_discount_amount' => $validatedData['maximum_discount_amount'],
+            'cummulative_maximum_discount_amount' => $validatedData['cummulative_maximum_discount_amount'],
             'discount_percent' => $validatedData['discount_percent'],
             'uses_per_user' => $validatedData['uses_per_user'],
             'service_location_id' => $validatedData['service_location_id'],
+            'user_specific' => $validatedData['user_specific'],
             'from' => $fromDate,
             'to' => $toDate,
         ];
         $promoCode->update($promo_params);
+        //dd($promoCode->refresh()->cummulative_maximum_discount_amount);
+
         // dd($request->all());
         $promoCode->promoCodeUsers()->delete();
 
@@ -196,5 +206,40 @@ class PromoCodeController extends Controller
 
     }
 
+    public function history(Promo $promo )
+    {
+        $promo->discount_count = $promo->requestDetail()->where('is_completed',true)->count();
+        $promo->users = $promo->promoCodeUsers;
+        return inertia('pages/promo_code/history', [
+            'promo' => $promo,
+        ]);
+    }
+
+    public function historyList(QueryFilterContract $queryFilter,Request $request )
+    {
+         $columns = \Schema::getColumnListing('requests'); // Get all columns
+
+        $filteredColumns = array_diff($columns, ['poly_line']); // Exclude route_coordinates
+
+        $query = RequestModel::where('is_completed',true)
+            ->select($filteredColumns)
+            ->with('userDetail', 'driverDetail','requestBill')
+            ->whereIn('requests.service_location_id',get_user_location_ids(auth()->user()))
+            ->orderBy('created_at', 'DESC');
+
+        
+        
+        $results = $queryFilter->builder($query)->customFilter(new RequestFilter)->paginate();
+
+        $data = [
+            'results' => $results->items(),
+            'paginator' => $results,
+        ];
+        
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        
+        return response($json, 200)->header('Content-Type', 'application/json');
+
+    }
 
 }

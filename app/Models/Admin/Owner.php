@@ -106,7 +106,9 @@ class Owner extends Model
 
     public function getMobileAttribute($value) {
         if(env('APP_FOR') == 'demo'){
-            return 9999999999;
+            $mobile_number= substr($value,0,5) . '' . "*****";
+            return $mobile_number;
+            // return 9999999999;
         }else{
             return $value;
         }
@@ -118,5 +120,12 @@ class Owner extends Model
         }else{
             return $value;
         }
+    }
+
+    protected function getMaskedMobileNumberAttribute() {
+        return $this->user ? $this->user->masked_mobile_number: $this->attributes['mobile'];
+    }
+    protected function getMaskedEmailAttribute() {
+        return $this->attributes['email'];
     }
 }

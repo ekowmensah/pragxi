@@ -39,11 +39,14 @@ export default {
     alertMessage: String,
     app_for: String,
     settings: Object,
-    logoURL:object,  
-    faviconURL:object,
-    loginbgURL:object,
-    owner_loginbgURL:object,
+    logoURL: String,  
+    faviconURL: String,
+    loginbgURL: String,
+    ownerLoginbgURL: String,
+    timeZones: Array,
+    baseUrl:String,
     validate: Function, // Define the prop to receive the method
+    dispathcer_addons: Array
   },
   setup(props) {
     // console.log(props.settings);
@@ -61,6 +64,7 @@ export default {
       contact_us_link: props.settings.contact_us_link || "",
       default_latitude: props.settings.default_latitude || "",
       default_longitude: props.settings.default_longitude || "",
+      default_timezone: props.settings.default_timezone || "",
       show_outstation_ride_feature: props.settings.show_outstation_ride_feature === '1',
       show_rental_ride_feature: props.settings.show_rental_ride_feature === '1',
       show_ride_otp_feature: props.settings.show_ride_otp_feature === '1',
@@ -83,14 +87,12 @@ export default {
       android_driver: props.settings.android_driver || "",
       ios_user: props.settings.ios_user || "",
       ios_driver: props.settings.ios_driver || "",
+      dispatcher_sidebar_color: props.settings.dispatcher_sidebar_color || "",
+      dispatcher_sidebar_txt_color: props.settings.dispatcher_sidebar_txt_color || "",
+      dispatcher_login_pro: props.settings.dispatcher_login_pro || "",
     });
 
     // Define the URLs for existing images
-    const logoURL = computed(() => props.logoURL || '');
-    const faviconURL = computed(() => props.faviconURL || '');
-    const loginbgURL = computed(() => props.loginbgURL || '');
-    const owner_loginbgURL = computed(() => props.owner_loginbgURL || '');
-
     const validationRules = {};
     const validationRef = ref(null);
     const errors = ref({});
@@ -101,6 +103,8 @@ export default {
       successMessage.value = "";
       alertMessage.value = "";
     };
+    const dispathcerAddons = ref(props.dispathcer_addons[0]);
+    console.log("dispathcerAddons",dispathcerAddons.value);
 
 const showModal = ref(false); // Modal state
 const modalText = ref(''); // Text for the modal
@@ -351,13 +355,10 @@ const confirmToggle = async (field, value) => {
       showModal,
       confirmToggle,
       enableStatus,
-      logoURL,
-      faviconURL,
-      loginbgURL,
-      owner_loginbgURL,
       handleImageSelected,
       handleImageRemoved,
-      cancelModal
+      cancelModal,
+      dispathcerAddons
     };
   }
 };
@@ -442,13 +443,6 @@ const confirmToggle = async (field, value) => {
                   </div>
                   <div class="col-sm-6">
                     <div class="mb-3">
-                      <label for="contact_us_link" class="form-label">{{$t("contact_us_link")}}</label>
-                      <input type="text" class="form-control" :readonly="app_for === 'demo'" :placeholder="$t('enter_contact_us_link')" id="contact_us_link" v-model="form.contact_us_link" />
-                      <span v-for="(error, index) in errors.contact_us_link" :key="index" class="text-danger">{{ error }}</span>
-                    </div>
-                  </div>
-                  <div class="col-sm-6">
-                    <div class="mb-3">
                       <label for="default_latitude" class="form-label">{{$t("default_latitude")}}</label>
                       <input type="text" class="form-control" :readonly="app_for === 'demo'" :placeholder="$t('enter_default_latitude')" id="default_latitude" v-model="form.default_latitude" />
                       <span v-for="(error, index) in errors.default_latitude" :key="index" class="text-danger">{{ error }}</span>
@@ -459,6 +453,16 @@ const confirmToggle = async (field, value) => {
                       <label for="default_longitude" class="form-label">{{$t("default_longitude")}}</label>
                       <input type="text" class="form-control" :readonly="app_for === 'demo'" :placeholder="$t('enter_default_longitude')" id="default_longitude" v-model="form.default_longitude" />
                       <span v-for="(error, index) in errors.default_longitude" :key="index" class="text-danger">{{ error }}</span>
+                    </div>
+                  </div>        
+                  <div class="col-sm-6">
+                    <div class="mb-3">
+                      <label for="default_timezone" class="form-label">{{ $t("default_timezone") }}</label>
+                      <select id="default_timezone":disabled="app_for === 'demo'"  class="form-select" v-model="form.default_timezone">
+                        <option disabled value="">{{$t("select")}}</option>
+                        <option v-for="(time, index) in timeZones" :value="time.timezone">{{ time.timezone }}</option>
+                      </select>
+                      <span v-for="(error, index) in errors.default_timezone" :key="index" class="text-danger">{{ error }}</span>
                     </div>
                   </div>
                   <!-- <div class="col-sm-6">
@@ -528,7 +532,7 @@ const confirmToggle = async (field, value) => {
                           </div>
                           <div class="card-header bg-warning-subtle border border-dashed">
                               <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">www.ondemandapp.com/login/<span class="bg-success text-white fw-bold p-1">{{form.admin_login}}</span></span></h6>
+                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">{{ baseUrl }}<span class="bg-success text-white fw-bold p-1">{{form.admin_login}}</span></span></h6>
                               </div>
                           </div>
                         </div>
@@ -540,7 +544,7 @@ const confirmToggle = async (field, value) => {
                           </div>
                           <div class="card-header bg-warning-subtle border border-dashed">
                               <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">www.ondemandapp.com/login/<span class="bg-success text-white fw-bold p-1">{{form.owner_login}}</span></span></h6>
+                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">{{ baseUrl }}<span class="bg-success text-white fw-bold p-1">{{form.owner_login}}</span></span></h6>
                               </div>
                           </div>
                         </div>
@@ -552,7 +556,7 @@ const confirmToggle = async (field, value) => {
                           </div>
                           <div class="card-header bg-warning-subtle border border-dashed">
                               <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">www.ondemandapp.com/login/<span class="bg-success text-white fw-bold p-1">{{form.dispatcher_login}}</span></span></h6>
+                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">{{ baseUrl }}<span class="bg-success text-white fw-bold p-1">{{form.dispatcher_login}}</span></span></h6>
                               </div>
                           </div>
                         </div>
@@ -564,7 +568,19 @@ const confirmToggle = async (field, value) => {
                           </div>
                           <div class="card-header bg-warning-subtle border border-dashed">
                               <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">www.ondemandapp.com/login/<span class="bg-success text-white fw-bold p-1">{{form.user_login}}</span></span></h6>
+                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">{{ baseUrl }}<span class="bg-success text-white fw-bold p-1">{{form.user_login}}</span></span></h6>
+                              </div>
+                          </div>
+                        </div>
+                        <div class="col-sm-6" v-if="dispathcerAddons == 1">
+                          <div class="mb-3 mt-3">
+                              <label for="dispatcher_login_pro" class="form-label">{{$t("dispatcher_pro_login_url")}}</label>
+                              <input type="text" :readonly="app_for === 'demo'" :class="{ 'border-success': isValidUrl, 'border-danger': errors.dispatcher_login_pro }" class="form-control" :placeholder="$t('enter_owner_url')" id="dispatcher_login_pro" v-model="form.dispatcher_login_pro" />
+                              <span v-for="(error, index) in errors.dispatcher_login_pro" :key="index" class="text-danger">{{ error }}</span>
+                          </div>
+                          <div class="card-header bg-warning-subtle border border-dashed">
+                              <div class="text-center">
+                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold">{{ baseUrl }}<span class="bg-success text-white fw-bold p-1">{{form.dispatcher_login_pro}}</span></span></h6>
                               </div>
                           </div>
                         </div>
@@ -587,22 +603,12 @@ const confirmToggle = async (field, value) => {
                               <input type="text" :readonly="app_for === 'demo'" :class="{ 'border-success': isValidUrl, 'border-danger': errors.android_user }" class="form-control" :placeholder="$t('enter_admin_url')" id="android_user" v-model="form.android_user" />
                               <span v-for="(error, index) in errors.android_user" :key="index" class="text-danger">{{ error }}</span>
                           </div>
-                          <div class="card-header bg-warning-subtle border border-dashed">
-                              <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold"><span class="bg-success text-white fw-bold p-1">{{form.android_user}}</span></span></h6>
-                              </div>
-                          </div>
                         </div>
                         <div class="col-sm-6">
                           <div class="mb-3">
                               <label for="android_driver" class="form-label">{{$t("android_driver_url")}}</label>
                               <input type="text" :readonly="app_for === 'demo'" :class="{ 'border-success': isValidUrl, 'border-danger': errors.android_driver }" class="form-control" :placeholder="$t('enter_owner_url')" id="android_driver" v-model="form.android_driver" />
                               <span v-for="(error, index) in errors.android_driver" :key="index" class="text-danger">{{ error }}</span>
-                          </div>
-                          <div class="card-header bg-warning-subtle border border-dashed">
-                              <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold"><span class="bg-success text-white fw-bold p-1">{{form.android_driver}}</span></span></h6>
-                              </div>
                           </div>
                         </div>
                         <div class="col-sm-6">
@@ -611,22 +617,12 @@ const confirmToggle = async (field, value) => {
                               <input type="text" :readonly="app_for === 'demo'" :class="{ 'border-success': isValidUrl, 'border-danger': errors.ios_user }" class="form-control" :placeholder="$t('enter_owner_url')" id="ios_user" v-model="form.ios_user" />
                               <span v-for="(error, index) in errors.ios_user" :key="index" class="text-danger">{{ error }}</span>
                           </div>
-                          <div class="card-header bg-warning-subtle border border-dashed">
-                              <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold"><span class="bg-success text-white fw-bold p-1">{{form.ios_user}}</span></span></h6>
-                              </div>
-                          </div>
                         </div>
                         <div class="col-sm-6 mt-0">
                           <div class="mb-3">
                               <label for="ios_driver" class="form-label">{{$t("ios_driver_url")}}</label>
                               <input type="text" :readonly="app_for === 'demo'" :class="{ 'border-success': isValidUrl, 'border-danger': errors.ios_driver }" class="form-control" :placeholder="$t('enter_user_url')" id="ios_driver" v-model="form.ios_driver" />
                               <span v-for="(error, index) in errors.ios_driver" :key="index" class="text-danger">{{ error }}</span>
-                          </div>
-                          <div class="card-header bg-warning-subtle border border-dashed">
-                              <div class="text-center">
-                                  <h6 class="mb-0">{{$t("example")}}: <span class="fw-semibold"><span class="bg-success text-white fw-bold p-1">{{form.ios_driver}}</span></span></h6>
-                              </div>
                           </div>
                         </div>
                     </div> 
@@ -660,7 +656,7 @@ const confirmToggle = async (field, value) => {
                             <label for="logo" class="form-label d-flex">{{$t("logo")}}
                               <span><h5 class="text-muted mt-1 mb-0 fs-13">(750px x 100px)</h5></span>
                             </label>
-                            <ImageUpload  :imageType="'system-admin'"  :flexStyle="'0 0 calc(95% - 20px)'" :aspectRatio="'11 / 2'"  :initialImageUrl="form.logo"  
+                            <ImageUpload  :imageType="'system-admin'"  :flexStyle="'0 0 min(95% ,100%)'" :aspectRatio="'7 / 2'"  :initialImageUrl="form.logo"  
                                 @image-selected="(file) => handleImageSelected(file, 'logo')" @image-removed="() => handleImageRemoved('logo')">
                             </ImageUpload>
                             <span v-if="form.errors.logo" class="text-danger">{{ form.errors.logo }}</span>
@@ -671,7 +667,7 @@ const confirmToggle = async (field, value) => {
                             <label for="favicon" class="form-label d-flex">{{$t("favicon")}}
                               <span><h5 class="text-muted mt-1 mb-0 fs-13">(80px x 80px)</h5></span>
                             </label>
-                            <ImageUpload class="text-center"  :imageType="'system-admin'"  :flexStyle="'0 0 calc(47% - 100px)'" :aspectRatio="'1 / 1'"  :initialImageUrl="form.favicon"  
+                            <ImageUpload class="text-center"  :imageType="'system-admin'"  :flexStyle="'0 0 min(50% ,100%)'" :aspectRatio="'1 / 1'"  :initialImageUrl="form.favicon"  
                                 @image-selected="(file) => handleImageSelected(file, 'favicon')" @image-removed="() => handleImageRemoved('favicon')">
                             </ImageUpload>
                             <span v-if="form.errors.favicon" class="text-danger">{{ form.errors.favicon }}</span>
@@ -711,6 +707,33 @@ const confirmToggle = async (field, value) => {
                       </div>
                     </div>
                   </div>
+                  <!-- image section  -->
+          <div class="col-lg-12">
+              <div class="card">
+                <div class="card-header bg-light-subtle">
+                 <h5>{{$t("dispatcher_panel_section")}}</h5> 
+                </div>
+                <div class="card-body bg-light-subtle" data-bs-toggle="collapse" href="#contactInitiated" role="button" aria-expanded="false" aria-controls="contactInitiated">
+                  <div class="row">
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="dispatcher_sidebar_color" class="form-label">{{$t("side_menu_background_color")}}</label>
+                        <input type="text" class="form-control" :readonly="app_for === 'demo'" :placeholder="$t('enter_dispatcher_sidebar_color')" id="dispatcher_sidebar_color" v-model="form.dispatcher_sidebar_color" />
+                        <span v-for="(error, index) in errors.dispatcher_sidebar_color" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="dispatcher_sidebar_txt_color" class="form-label">{{$t("side_menu_text_color")}}</label>
+                        <input type="text" class="form-control" :readonly="app_for === 'demo'" :placeholder="$t('enter_dispatcher_sidebar_txt_color')" id="dispatcher_sidebar_txt_color" v-model="form.dispatcher_sidebar_txt_color" />
+                        <span v-for="(error, index) in errors.dispatcher_sidebar_txt_color" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </div>               
+          </div>  
+<!-- image section end  -->
                   <div class="col-lg-12" v-if="permissions.includes('general-settings-view')">
                     <div class="text-end">
                       <button type="submit" class="btn btn-primary"> {{ settings ? $t('update') : $t('save') }}</button>

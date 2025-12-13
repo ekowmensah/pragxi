@@ -189,7 +189,7 @@ export default {
                                 <div class="d-flex align-items-center gap-2">
                                     <searchbar @search="fetchSearch"></searchbar>
                                      
-                                    <Link href="/country/create'" v-if="permissions.includes('add-country')"> 
+                                    <Link href="/country/create" v-if="permissions.includes('add-country')"> 
                                         <BButton variant="primary" class="float-end" >
                                             <i class="ri-add-line align-bottom me-1"></i>{{ $t("add_country") }}
                                         </BButton>

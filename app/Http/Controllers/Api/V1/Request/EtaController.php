@@ -92,89 +92,59 @@ class EtaController extends ApiController
         }
 
 
-        // Validate Distance of the ride
-
-                // $ride_setting_distance = (integer)get_settings('minimum_trip_distane');
-
-                // $dropoff_distance_in_meters = $request->distance;
-
-                // $distance = $dropoff_distance_in_meters / 1000;
-
-                if(!$request->has('is_out_station')){
+        $type = $zone_detail->zoneType()->whereHas('vehicleType',function($vehiclequery)use($request){
+            $vehiclequery->active();
+        })->where(function($query)use($request){
+            $query->where('transport_type',$request->transport_type)->orWhere('transport_type','both');
+        })->active();
 
 
-                    $type = $zone_detail->zoneType()->whereHas('vehicleType',function($vehiclequery)use($request){
-                        $vehiclequery->active();
-                    })->where(function($query)use($request){
-                        $query->where('transport_type',$request->transport_type)->orWhere('transport_type','both');
-                    })->active();
-
-
-
-                    $airport_surge = find_airport(request()->pick_lat,request()->pick_lng);
-                    if($airport_surge==null && request()->drop_lat)
-                    {
-                        $airport_surge = find_airport(request()->drop_lat,request()->drop_lng);
+        //if dispatcher fetch
+        if ($request->has('is_dispatch') || !$request->has('drop_lat')) {
+            if($request->has('driver_vehicle_type')){
+                $type = $type->wherein('type_id',$request->driver_vehicle_type);
+            }
+        }
+        
+        if($request->has('drop_lat') && get_settings('enable_fixed_fare') == 1){
+            $drop_zone = $this->validateDropZone($zone_detail,$request);
+            if(count($drop_zone)){
+                $type->whereIn('id',$drop_zone);
+            }else{
+                $type->whereNull('drop_zone');
+            }
+        }else{
+            $type->whereNull('drop_zone');
+        }
+        if($request->has('is_out_station')){
+            $type = $type->where('support_outstation',true);
+        }else{
+            if(request()->drop_lat){
+                if($request->has('shared_ride')){
+                    $type = $type->where('enable_shared_ride',true);
+                    if($request->has('seats_taken')){
+                        $type = $type->whereHas('vehicleType',function($vehiclequery)use($request){
+                            $vehiclequery->where('capacity','>=',$request->seats_taken);
+                        });
                     }
-
-                    if($airport_surge && $request->transport_type == 'taxi'){
-
-                        $type = $type->where('support_airport_fee',true)->get();
-                     // Normal City Rides
-                    }else{
-                        $type = $type->get();
-                    }
-                    
-
-
-
-                }else{
-
-                    $type = $zone_detail->zoneType()->where(function($query)use($request){
-                            $query->where('transport_type',$request->transport_type)->orWhere('transport_type','both');
-                        })->where('support_outstation',true)->active();
-
-                    
-
-                    $airport_surge = find_airport(request()->pick_lat,request()->pick_lng);
-                    if($airport_surge==null && request()->drop_lat)
-                    {
-                        $airport_surge = find_airport(request()->drop_lat,request()->drop_lng);
-                    }
-
-                    if($airport_surge && $request->transport_type == 'taxi'){
-
-                        $type = $type->where('support_airport_fee',true)->get();
-                     // Normal City Rides
-                    }else{
-                        $type = $type->get();
-                    }
-                    
                 }
+            }
+        }
 
+        $airport_surge = find_airport(request()->pick_lat,request()->pick_lng);
+        if($airport_surge==null && request()->drop_lat)
+        {
+            $airport_surge = find_airport(request()->drop_lat,request()->drop_lng);
+        }
 
-                    // if ($request->has('is_out_station')) {
-                    //     $type = $zone_detail->zoneType()->whereHas('vehicleType',function($vehiclequery)use($request){
-                    //         $vehiclequery->active()->where('trip_dispatch_type','bidding')->orWhere('trip_dispatch_type','both');
-                    //     })->where(function($query)use($request){
-                    //         $query->where('transport_type',$request->transport_type)->orWhere('transport_type','both');
-                    //     })->where('support_outstation',true)->active()->get(); 
-                          
-                    // }
+        if($airport_surge && $request->transport_type == 'taxi'){
 
-                    
-                    //if dispatcher fetch without bidding
-                    if ($request->has('is_dispatch') || !$request->has('drop_lat')) {
-
-
-                        $type = $zone_detail->zoneType()->where(function($query)use($request){
-                            $query->where('transport_type',$request->transport_type)->orWhere('transport_type','both');
-                        })->active()->get();   
-                    }
-
-
-
-
+            $type = $type->where('support_airport_fee',true)->get();
+            // Normal City Rides
+        }else{
+            $type = $type->get();
+        }
+        
 
         if(access()->hasRole(Role::DRIVER)){
 
@@ -183,7 +153,7 @@ class EtaController extends ApiController
 
                 $type_id = auth()->user()->driver->driverVehicleTypeDetail()->pluck('vehicle_type')->first();
             }
-            $type = $zone_detail->zoneType()->where('type_id', $type_id)->first();
+            $type = $zone_detail->zoneType()->whereNull('drop_zone')->where('type_id', $type_id)->first();
 
             if(!$type){
                 $this->throwCustomException('Your Vehicle Type is not associated with this zone');
@@ -214,8 +184,10 @@ class EtaController extends ApiController
                 $maximum_distance = (double) $zone_detail->maximum_outstation_distance ?? 0;
                 $message = 'outstationDistanceTooLong';
             }else{
-                $maximum_distance = (double) $zone_detail->maximum_distance ?? 0;
-                $message = 'distanceTooLong';
+                if(!access()->hasRole(Role::DRIVER)){
+                    $maximum_distance = (double) $zone_detail->maximum_distance ?? 0;
+                    $message = 'distanceTooLong';
+                }
             }
             if($maximum_distance > 0 && $distance_in_unit > $maximum_distance){
                 return response()->json(['message' => $message,'data' => $zone_detail->unit], 500);
@@ -481,14 +453,26 @@ class EtaController extends ApiController
         if($app_for=='taxi' || $app_for=='delivery')
         {
 
-        $type = PackageType::active()->get();
+        $type = PackageType::active();
         
 
         }else{
-        $type = PackageType::where('transport_type',$request->transport_type)->orWhere('transport_type', 'both')->active()->get();
+        $type = PackageType::where('transport_type',$request->transport_type)->orWhere('transport_type', 'both')->active();
 
         }
 
+        if($request->has('driver_vehicle_type')){
+
+            $vehicleTypes = (array) $request->driver_vehicle_type;
+            Log::info('vehicleTypes: ' . json_encode($vehicleTypes));
+            $type = $type->whereHas('zoneTypePackage.zoneType', function ($query) use ($vehicleTypes) {
+                $query->wherein('type_id',$vehicleTypes);
+            });
+        }
+                        
+        $type = $type->get();  
+        
+        Log::info('type: ' . $type); 
 
         
 
@@ -651,5 +635,15 @@ class EtaController extends ApiController
             return $this->respondSuccess(null,'Service Available');
             
         }
+    }
+    public function validateDropZone($zone,$request)
+    {
+        $drop_zone = find_zone($request->drop_lat,$request->drop_lng);
+        $zone_detail = find_zone($request->input('pick_lat'), $request->input('pick_lng'));
+        $drop_zone_ids = [];
+        if ($zone_detail && $zone_detail->id != $drop_zone->id){
+            $drop_zone_ids = $zone->zoneType()->where('drop_zone',$drop_zone->id)->pluck('id');
+        }
+        return $drop_zone_ids;
     }
 }

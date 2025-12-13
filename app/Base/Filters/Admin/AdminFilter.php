@@ -9,10 +9,8 @@ class AdminFilter implements FilterContract
     public function filters()
     {
         return [
-            'name',
             'transport_type',
             'status', // Added 'status' filter
-            'search',
             'service_location_id'
         ];
     }
@@ -22,12 +20,6 @@ class AdminFilter implements FilterContract
         return '-created_at';
     }
 
-    public function name($builder, $value = null)
-    {
-        if ($value) {
-            $builder->where('name', 'LIKE', '%' . $value . '%');
-        }
-    }
     public function transport_type($builder, $value = null)
     {
         if ($value) {
@@ -45,12 +37,9 @@ class AdminFilter implements FilterContract
     }
     public function service_location_id($builder,$value="all")
     {
+        $builder->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($value !== "all"){
-            $builder->where('service_location_id',$value)->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+            $builder->where('service_location_id',$value);
         }
-    }
-
-    public function search($builder, $value=null) {
-        $builder->where('first_name','LIKE','%'.$value.'%');    
     }
 }

@@ -46,6 +46,7 @@ export default {
         },
         show_driver_level_feature:Boolean,
         show_incentive_feature_for_driver: Boolean,
+        enable_fixed_fare: Boolean,
     },
 
     setup(props) {
@@ -245,6 +246,9 @@ export default {
         const incentiveData = async (result) => {
             router.get(`incentives/${result.id}`);
         };
+        const fixFareData = async (result)=>{
+            router.get(`farefix/${result.id}`);
+        }
         const surgeData = async (result) => {
             router.get(`set-prices/surge/${result.id}`);
         };
@@ -288,7 +292,8 @@ export default {
             incentiveData,
             paginatorOption,
             selectedLocation,
-            changeEntriesPerPage
+            changeEntriesPerPage,
+            fixFareData,
         };
     },
     computed: {
@@ -402,6 +407,11 @@ export default {
                                                     class="btn btn-soft-danger btn-sm m-2"  v-if="permissions.includes('zone-surge')"
                                                     data-bs-toggle="tooltip" v-b-tooltip.hover :title="$t('surge')">
                                                     <i class='ri-flashlight-line bx-xs'></i>
+                                                </BButton>
+                                                <BButton class="btn btn-soft-secondary btn-sm m-2" @click.prevent="fixFareData(result)" v-if="permissions.includes('edit-price') && enable_fixed_fare"
+                                                    data-bs-toggle="tooltip" v-b-tooltip.hover
+                                                    :title="$t('farefix')">
+                                                    <i class='bx bxs-traffic-cone bx-xs'></i>
                                                 </BButton>
                                             </div>
                                         </td>

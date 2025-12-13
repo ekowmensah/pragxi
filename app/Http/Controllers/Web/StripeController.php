@@ -103,7 +103,9 @@ $total1=($amount1*100);
             ],
             'mode'        => 'payment',
             'success_url' => route('checkout.success') . '?productname=' . urlencode($productname) . '&payment_for=' . urlencode($payment_for) . '&currency=' . urlencode($currency) . '&amount=' . urlencode($amount) . '&user_id=' . urlencode($user_id). '&request_id=' . urlencode($request_id). '&plan_id=' . urlencode($plan_id),
-               'cancel_url'  => route('checkout.failure'),
+            'cancel_url'  => route('checkout.failure'),
+            'billing_address_collection' => 'required',
+            'customer_creation' => 'always', 
         ]);
 
         return redirect()->away($session->url);

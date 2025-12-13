@@ -8,6 +8,7 @@ use App\Models\Payment\DriverIncentiveHistory;
 use App\Models\Request\Request;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Models\Admin\Driver;
 
 /**
  * @group Driver Earnings
@@ -75,14 +76,23 @@ class IncentiveController extends BaseController
         // Define week days
         $weekDaysString = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; // Corrected to start with Sunday
     
-        $lastRide = $driver->requestDetail()->orderBy('created_at','DESC')->first();
-        
-        $type = $driver->driverVehicleTypeDetail()->where('signed_vehicle',true)->first();
+        $lastRide = $driver->requestDetail()->exists();
 
         $zone_type = null;
         if($lastRide) {
-            $zone_type = $lastRide->zoneType()->where('type_id',$type->vehicle_type)->first();
+            $zone_type = $driver->requestDetail()->orderBy('created_at','DESC')->first()->zoneType;
+        }else{
+            $zone = find_zone($driver->user->current_lat,$driver->user->current_lng);
+            if($zone){
+
+                $vehicle_type_id = $driver->driverVehicleTypeDetail()->where('signed_vehicle',true)->first()->vehicle_type;
+
+                $zone_type = $zone->zoneType()->whereHas('vehicleType',function($vehiclequery)use($vehicle_type_id){
+                    $vehiclequery->active()->where('id',$vehicle_type_id);
+                })->active()->first();
+            }
         }
+
 
         // Loop through the weeks for the last 3 months
         if ($zone_type) {
@@ -247,11 +257,22 @@ class IncentiveController extends BaseController
 
         $type = $driver->driverVehicleTypeDetail()->where('signed_vehicle',true)->first();
         
-        $lastRide = $driver->requestDetail()->orderBy('created_at','DESC')->first();
+        $lastRide = $driver->requestDetail()->exists();
 
         if($lastRide) {
-            $zone_type = $lastRide->zoneType()->where('type_id',$type->vehicle_type)->first();
+            $zone_type = $driver->requestDetail()->orderBy('created_at','DESC')->first()->zoneType;
+        }else{
+            $zone = find_zone($driver->user->current_lat,$driver->user->current_lng);
+            if($zone){
+
+                $vehicle_type_id = $driver->driverVehicleTypeDetail()->where('signed_vehicle',true)->first()->vehicle_type;
+
+                $zone_type = $zone->zoneType()->whereHas('vehicleType',function($vehiclequery)use($vehicle_type_id){
+                    $vehiclequery->active()->where('id',$vehicle_type_id);
+                })->active()->first();
+            }
         }
+
         if($zone_type) {
             
         // Loop over the last 8 weeks to gather data (including the current week)

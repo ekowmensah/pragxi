@@ -32,7 +32,7 @@ class RedirectIfAuthenticated
 
                 $access_login = "login/".$access_login;
 
-                if(request()->path()!==$access_login){
+                 if(request()->path()!==$access_login){    
 
                     auth('web')->logout();
 
@@ -47,17 +47,18 @@ class RedirectIfAuthenticated
 
                     $access_login = Setting::where('name','dispatcher_login')->pluck('value')->first();
 
-                $access_login = "login/".$access_login;
+                    $access_login = "login/".$access_login;
 
-                if(request()->path()!==$access_login){
+                    
 
-                    auth('web')->logout();
+                    if(request()->path()!==$access_login){        
+                        auth('web')->logout();
 
-                    return redirect()->guest(request()->path());
-                }else {
-                return redirect('/dispatcher/bookride');
-
-                }
+                        return redirect()->guest(request()->path());
+                    }else {
+                        return redirect('/dispatcher-pro/bookride'); 
+                    
+                    }
 
                 }elseif (access()->hasRole('owner')) {
 
@@ -66,8 +67,7 @@ class RedirectIfAuthenticated
 
                 $access_login = "login/".$access_login;
 
-                if(request()->path()!==$access_login){
-
+                if(request()->path()!==$access_login){        
                     auth('web')->logout();
 
                     return redirect()->guest(request()->path());
@@ -83,7 +83,8 @@ class RedirectIfAuthenticated
 
                 $access_login = "login/".$access_login;
 
-                if(request()->path()!==$access_login){
+                 if(request()->path()!==$access_login){        
+
 
                     auth('web')->logout();
 

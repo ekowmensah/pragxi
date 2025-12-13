@@ -38,6 +38,8 @@ use Laravel\Sanctum\HasApiTokens;
 use App\Models\Request\RecentSearch;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Payment\CardInfo;
+use App\Models\Referral;
+// use App\Models\Admin\Agents;
 
 
 class User extends Authenticatable implements CanSendOTPContract
@@ -129,7 +131,11 @@ class User extends Authenticatable implements CanSendOTPContract
                 $default_image_path = config('base.default.admin.profile_picture');
             } elseif ($this->gender === 'female') {
                 $default_image_path = config('base.default.female-user.profile_picture');
-            } else {
+            }elseif(auth()->check() && auth()->id() === $this->id && auth()->user()->agent) {
+                $default_image_path = config('base.default.agent.profile_picture');
+            } 
+            
+            else {
                 $default_image_path = config('base.default.male-user.profile_picture');
             }
 
@@ -207,6 +213,10 @@ class User extends Authenticatable implements CanSendOTPContract
     {
         return $this->hasOne(AdminDetail::class, 'user_id', 'id');
     }
+    // public function agent()
+    // {
+    //     return $this->hasOne(Agents::class, 'user_id', 'id');
+    // }
 
     /**
      * The Bank info associated with the user's id.
@@ -423,7 +433,8 @@ class User extends Authenticatable implements CanSendOTPContract
 
     protected function getMobileAttribute($value) {
         if(env('APP_FOR') == 'demo'){
-            return 9999999999;
+            $mobile_number= substr($value,0,5) . '' . "*****";
+            return $mobile_number;
         }else{
             return $value;
         }
@@ -436,12 +447,25 @@ class User extends Authenticatable implements CanSendOTPContract
             return $value;
         }
     }
-
-    protected function getMaskedMobileAttribute() {
-        return env('APP_FOR') == 'demo' ? 9999999999 : $this->attributes['mobile'];
+    protected function getMaskedMobileNumberAttribute() {
+        return $this->countryDetail ? $this->countryDetail->dial_code.$this->attributes['mobile'] : $this->attributes['mobile'];
     }
-    
     protected function getMaskedEmailAttribute() {
-        return env('APP_FOR') == 'demo' ? 'test@test.com' : $this->attributes['email'];
+        return $this->attributes['email'];
+    }
+
+    public function referralsMade()
+    {
+        return $this->hasMany(Referral::class, 'referrer_id');
+    }
+
+    public function referralRecord()
+    {
+        return $this->hasMany(Referral::class, 'referrer_id', 'id');
+    }
+
+    public function referrer()
+    {
+        return $this->belongsTo(User::class, 'referred_by','id');
     }
 }

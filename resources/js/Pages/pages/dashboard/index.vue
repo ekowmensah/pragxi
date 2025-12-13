@@ -12,7 +12,6 @@ import "@vueform/multiselect/themes/default.css";
 import flatPickr from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import useVuelidate from "@vuelidate/core";
-import { UsersIcon } from '@zhuowenli/vue-feather-icons';
 import getChartColorsArray from "@/common/getChartColorsArray";
 import { useSharedState } from '@/composables/useSharedState';
 import { useI18n } from 'vue-i18n';
@@ -47,7 +46,6 @@ export default {
     Multiselect,
     flatPickr,
     Link,
-    UsersIcon,
     Warning
   },
   setup(props) {

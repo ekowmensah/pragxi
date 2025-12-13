@@ -3,12 +3,9 @@ import { Head, useForm, router } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import PageHeader from "@/Components/page-header.vue";
 import Pagination from "@/Components/Pagination.vue";
-import { ref } from "vue";
+import { ref, watch, } from "vue";
 import axios from "axios";
 import imageUpload from "@/Components/widgets/imageUpload.vue";
-import animationData from "@/Components/widgets/lupuorrc.json";
-import Lottie from "@/Components/widgets/lottie.vue";
-
 import Multiselect from "@vueform/multiselect";
 import FormValidation from "@/Components/FormValidation.vue";
 import { useI18n } from 'vue-i18n';
@@ -22,23 +19,19 @@ export default {
     Multiselect,
     FormValidation,
     imageUpload,
-    lottie: Lottie,
   },
   props: {
     successMessage: String,
     alertMessage: String,
-    countries: Array,
-    timeZones: Array,
     owners: Array,  // Ensure 'owners' is an array
     types: Object,
     fleet: Object,
-    validate: Function, // Define the prop to receive the method
-    selectedOwner: Object, // New prop for the selected owner
   },
   setup(props) {
     const { t } = useI18n();
+    const default_owner_id = props.owners?.length == 1 ? props.owners[0].user_id || "" : "";
     const form = useForm({
-        owner_id: props.selectedOwner ? props.selectedOwner.id || "" : "", // Use selectedOwner to set the initial value
+      owner_id: props.fleet ? props.fleet.owner_id || "" : default_owner_id,
       custom_make: props.fleet ? props.fleet.car_make_name || "" : "",
       custom_model: props.fleet ? props.fleet.car_model_name || "" : "",
       vehicle_type: props.fleet ? props.fleet.vehicle_type || "" : "",
@@ -63,8 +56,7 @@ export default {
       alertMessage.value = "";
     };
 
-    const owners = ref(props.owners || []);
-    const types = ref(props.types || []);
+    const filteredTypes = ref(props.types || []);
     const fleet = ref(props.fleet);
 
     const handleSubmit = async () => {
@@ -96,6 +88,10 @@ export default {
       }
 
     };
+    watch(() => form.owner_id ,(value) => {
+      const selected_owner = props.owners?.find((own)=>own.user_id == form.owner_id);
+      filteredTypes.value = props.types?.filter((item)=>item.is_taxi == selected_owner?.transport_type);
+    })
 
     return {
       form,
@@ -108,8 +104,7 @@ export default {
       validationRules,
       validationRef,
       errors,
-      types,
-      owners,
+      filteredTypes,
       fleet,
     };
   },
@@ -130,7 +125,7 @@ export default {
             <form  @submit.prevent="handleSubmit" class="form-steps"   >
               <FormValidation :form="form" :rules="validationRules" ref="validationRef"> 
                 <div class="row">
-                  <div class="col-sm-6">
+                  <div class="col-sm-6" v-if="owners?.length > 1">
                       <div class="mb-3">
                           <label for="owner_id" class="form-label">{{$t("owner")}}
                               <span class="text-danger">*</span>
@@ -148,7 +143,7 @@ export default {
                         <span class="text-danger">*</span>
                       </label>
                       <select id="select_type" class="form-select" v-model="form.vehicle_type">
-                        <option v-for="(type,index) in types" :key="index" :value="type.id">{{ type.name }}</option>
+                        <option v-for="(type,index) in filteredTypes" :key="index" :value="type.id">{{ type.name }}</option>
                       </select>
                       <span v-for="(error, index) in errors.vehicle_type" :key="index" class="text-danger">{{ error }}</span>
                     </div>

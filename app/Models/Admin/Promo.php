@@ -9,6 +9,7 @@ use App\Models\Traits\HasActive;
 use App\Models\Admin\ServiceLocation;
 use Illuminate\Database\Eloquent\Model;
 use Nicolaslopezj\Searchable\SearchableTrait;
+use App\Models\Request\Request;
 
 class Promo extends Model
 {
@@ -17,7 +18,7 @@ class Promo extends Model
     protected $table = 'promo';
 
     protected $fillable = [
-        'module','code','service_location_id','minimum_trip_amount','maximum_discount_amount','discount_percent','total_uses','uses_per_user','from','to','active','transport_type','service_ids','user_ids','user_specific'
+        'module','code','service_location_id','minimum_trip_amount','maximum_discount_amount','discount_percent','total_uses','uses_per_user','from','to','active','transport_type','service_ids','user_ids','user_specific','cummulative_maximum_discount_amount','available_balance'
     ]; 
     
 
@@ -37,7 +38,7 @@ class Promo extends Model
     * @var array
     */
     protected $appends = [
-        'from_date','to_date'
+        'from_date','to_date','area_name','area_unit'
     ];
         /**
      * Searchable rules.
@@ -79,5 +80,20 @@ class Promo extends Model
     public function promoUsers()
     {
         return $this->hasMany(PromoUser::class, 'promo_code_id', 'id');
+    }
+
+    public function requestDetail()
+    {
+        return $this->hasMany(Request::class, 'promo_id', 'id');
+    }
+
+    public function getAreaUnitAttribute()
+    {
+        return $this->serviceLocation()->exists() ? $this->serviceLocation->currency_symbol : null ;
+    }
+
+    public function getAreaNameAttribute()
+    {
+        return $this->serviceLocation()->exists() ? $this->serviceLocation->name : null ;
     }
 }

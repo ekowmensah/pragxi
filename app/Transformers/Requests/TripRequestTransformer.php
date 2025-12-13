@@ -135,6 +135,8 @@ class TripRequestTransformer extends Transformer
             'paid_at'=>$request->paid_at,
             'user_cancellation_fee'=>0,
             'is_rental'=>(bool)$request->is_rental,
+            'shared_ride'=>(bool)$request->shared_ride,
+            'seats_taken'=>(int)$request->seats_taken,
             'rental_package_id'=>$request->rental_package_id,
             'is_out_station'=>$request->is_out_station,
             'return_time'=>$request->converted_return_time,
@@ -171,7 +173,7 @@ class TripRequestTransformer extends Transformer
 
             'show_additional_charge_feature' => get_settings('enable_additional_charge_feature'),
             'enable_driver_tips_feature'=> get_settings('enable_driver_tips_feature'),
-            'minimum_tip_amount' => round(get_settings('minimum_tip_amount'), 2),
+            'minimum_tip_amount' => round((float)get_settings('minimum_tip_amount'), 2),
             'show_otp_feature'=>false,
             'parcel_type'=>$request->parcel_type,
 
@@ -211,6 +213,7 @@ class TripRequestTransformer extends Transformer
             $params['createded_at_with_date'] = $request->getConvertedCreatedAtDateAttribute();
             $params['bidding_low_percentage'] = get_settings('user_bidding_low_percentage');
             $params['bidding_high_percentage'] = get_settings('user_bidding_high_percentage');
+            $params['retrun_time_with_date'] = $request->getConvertedRetrunTimeDateAttribute();
 
 
 
@@ -355,6 +358,13 @@ class TripRequestTransformer extends Transformer
             $params['cv_trip_start_time'] = Carbon::parse($request->trip_start_time)->setTimezone($timezone)->format('h:i A');
         }
 
+         $timezone = $request->serviceLocationDetail->timezone?:env('SYSTEM_DEFAULT_TIMEZONE');
+        if ($request->return_time==null) {
+            $params['cv_return_time'] = null;
+        }else{
+            $params['cv_return_time'] = Carbon::parse($request->return_time)->setTimezone($timezone)->format('h:i A');
+        }
+
         if ($request->completed_at==null) {
             $params['cv_completed_at'] = null;
         }else{
@@ -408,6 +418,8 @@ class TripRequestTransformer extends Transformer
             'enable_openpix'=> get_payment_settings('enable_openpix'),
             'enable_myfatoora'=> get_payment_settings('enable_myfatoora'),
             'enable_paymongo'=> get_payment_settings('enable_paymongo'),
+            'enable_paypal'=> get_payment_settings('enable_paypal'),
+            'enable_fedapay'=> get_payment_settings('enable_fedapay'),
         ];
 
         $flags = [];
@@ -432,6 +444,8 @@ class TripRequestTransformer extends Transformer
             'openpix' => asset('assets/img/openpix.png'),
             'myfatoora' => asset('assets/img/myfatoora.png'),
             'paymongo' => asset('assets/img/paymongo.png'),
+            'paypal' => asset('assets/img/paypal.png'),
+            'fedapay' => asset('assets/img/fedapay.svg'),
 
         ];
 

@@ -170,6 +170,7 @@ class CreateRequestController extends StripeController
             'total_time'=>$eta_result->data->time,
             'total_distance'=>$eta_result->data->distance,
             'is_surge_applied'=>$eta_result->data->is_surge_applied,
+            'is_trip_meter'=>$eta_result->data->fixed_fare,
         ];
 
         if($request->has('card_token')){
@@ -229,6 +230,13 @@ class CreateRequestController extends StripeController
             }
             $request_params['book_for_other_contact'] = $request->input('contact_no_other');
 
+        }
+
+        if($request->has('shared_ride')){
+            
+            $request_params['shared_ride'] = true;
+
+            $request_params['seats_taken'] = $request->seats_taken;
         }
 
         if(!$request->drop_lat){
@@ -443,6 +451,7 @@ class CreateRequestController extends StripeController
             'total_time'=>$eta_result->data->time ?? 0,
             'total_distance'=>$eta_result->data->distance,
             'is_surge_applied'=>$eta_result->data->is_surge_applied,
+            'is_trip_meter'=>$eta_result->data->fixed_fare,
             
         ];
 
@@ -514,6 +523,7 @@ class CreateRequestController extends StripeController
 
 
         }
+
 
         $request_params['company_key'] = auth()->user()->company_key;
 
@@ -593,9 +603,9 @@ class CreateRequestController extends StripeController
         
 
 
-        //  $this->database->getReference('requests/'.$request_detail->id)->update(['request_id'=>$request_detail->id,'request_number'=>$request_detail->request_number,'service_location_id'=>$service_location->id,'user_id'=>$request_detail->user_id,'pick_address'=>$request->pick_address,'drop_address'=>$request->drop_address,'active'=>1,'date'=>$request_detail->converted_trip_start_time,'updated_at'=> Database::SERVER_TIMESTAMP]);
+        $this->database->getReference('requests/'.$request_detail->id)->update(['request_id'=>$request_detail->id,'request_number'=>$request_detail->request_number,'service_location_id'=>$service_location->id,'user_id'=>$request_detail->user_id,'pick_address'=>$request->pick_address,'drop_address'=>$request->drop_address,'active'=>1,'date'=>$request_detail->converted_trip_start_time,'updated_at'=> Database::SERVER_TIMESTAMP]);
 
-            $request_result =  fractal($request_detail, new TripRequestTransformer)->parseIncludes('userDetail');
+        $request_result =  fractal($request_detail, new TripRequestTransformer)->parseIncludes('userDetail');
 
         if(get_settings('enable_peak_zone_feature') == 1){
             dispatch(new ValidateAndGeneratePeakZone($request->pick_lat,$request->pick_lng,$zone_type_detail->zone_id,$timezone));

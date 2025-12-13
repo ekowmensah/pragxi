@@ -58,6 +58,8 @@ class DashBoardController extends BaseController
             IFNULL(SUM(CASE WHEN is_completed=0 AND is_cancelled=0 THEN 1 ELSE 0 END), 0) AS scheduled,
             IFNULL(SUM(CASE WHEN is_cancelled=1 THEN 1 ELSE 0 END), 0) AS cancelled
         ');
+        
+        $tripQuery = $tripQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
 
         if($service_location_id && $service_location_id !== 'all'){
             $tripQuery = $tripQuery->where('service_location_id',$service_location_id);
@@ -87,6 +89,8 @@ class DashBoardController extends BaseController
                         ")
                         ->companyKey()
                         ->where('requests.is_completed',true);
+
+        $earningQuery = $earningQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
 
         if($service_location_id && $service_location_id !== 'all'){
             $earningQuery = $earningQuery->where('service_location_id',$service_location_id);
@@ -152,8 +156,14 @@ class DashBoardController extends BaseController
             $months[] = $startDate->shortEnglishMonth;
     
             // Sum up the earnings for the current month
-            $totalEarnings = RequestBill::whereHas('requestDetail', function ($query) use ($from, $to) {
+            $totalEarnings = RequestBill::whereHas('requestDetail', function ($query) use ($from, $to, $service_location_id) {
                 $query->companyKey()->whereBetween('trip_start_time', [$from, $to])->whereIsCompleted(true);
+                 if($service_location_id && $service_location_id !== 'all'){
+                        $query->where('service_location_id',$service_location_id);
+                    }
+                    else{
+                        $query->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+                    }
             })->sum('total_amount');
     
             // Add the total earnings for the month to the values array
@@ -195,7 +205,8 @@ class DashBoardController extends BaseController
             $months[] = $startDate->shortEnglishMonth;
     
             $cancelQuery = Request::companyKey()->whereIsCancelled(true);
-        
+
+            $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
             if($service_location_id && $service_location_id !== 'all'){
                 $cancelQuery = $cancelQuery->where('service_location_id',$service_location_id);
             }
@@ -205,7 +216,9 @@ class DashBoardController extends BaseController
                 ->count();
 
             $cancelQuery = Request::companyKey()->whereIsCancelled(true);
-        
+
+            $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+
             if($service_location_id && $service_location_id !== 'all'){
                 $cancelQuery = $cancelQuery->where('service_location_id',$service_location_id);
             }
@@ -216,6 +229,7 @@ class DashBoardController extends BaseController
 
             $cancelQuery = Request::companyKey()->whereIsCancelled(true);
         
+            $cancelQuery = $cancelQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
             if($service_location_id && $service_location_id !== 'all'){
                 $cancelQuery = $cancelQuery->where('service_location_id',$service_location_id);
             }
@@ -238,6 +252,7 @@ class DashBoardController extends BaseController
 
         $tripQuery = Request::companyKey()->where('created_at','>',Carbon::now()->startOfYear());
 
+        $tripQuery = $tripQuery->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($service_location_id && $service_location_id !== 'all'){
             $tripQuery = $tripQuery->where('service_location_id',$service_location_id);
         }
@@ -284,10 +299,12 @@ class DashBoardController extends BaseController
                                         IFNULL(SUM(CASE WHEN approve=0 THEN 1 ELSE 0 END),0) AS declined,
                                         count(*) AS total
                                     ')
+                                ->whereNull('owner_id')
                                 ->whereHas('user', function ($query) {
                                     $query->companyKey();
                                 });
-        if($service_location_id && $service_location_id !== 'all'){
+        $total_drivers = $total_drivers->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+        if($service_location_id !== 'all'){
             $total_drivers = $total_drivers->where('service_location_id',$service_location_id);
             $service = ServiceLocation::find($service_location_id);
             if($service){

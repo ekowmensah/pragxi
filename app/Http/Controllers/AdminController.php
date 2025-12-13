@@ -276,6 +276,11 @@ class AdminController extends BaseController
 
     public function updatePasswords(Request $request, AdminDetail $adminDetail)
     {
+        if(env('APP_FOR') == 'demo' && $adminDetail->user->roles[0]->slug == 'dispatcher'){
+            return response()->json([
+                'alertMessage' => 'You are not Authorized'
+            ], 403);
+        }
         // Validate the password and confirmation
         $updatedParams = $request->validate([
             'password' => 'required|min:8',  // Confirmed is for password_confirmation

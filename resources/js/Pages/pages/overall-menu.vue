@@ -153,7 +153,7 @@ export default {
                                                             <!-- End Price Management -->
 
                                                             <!-- Geo Fencing Collapsible Section -->
-                                                            <li ref="geoFencingSection" style="margin-top: 326px;">
+                                                            <li ref="geoFencingSection" style="margin-top: 300px;">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('geo-fencing')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">
@@ -172,7 +172,7 @@ export default {
                                                             </li>
                                                             <!-- End Geo Fencing -->
                                                               <!-- Complaints Collapsible Section -->
-                                                              <li style="margin-top: 207px;" v-if="permissions.includes('trip-request-view')">
+                                                              <li style="margin-top: 130px;" v-if="permissions.includes('trip-request-view')">
                                                                 <Link href="/rides-request" class="menu-item "><span>{{$t("trip-requests")}}</span>
                                                                 </Link>
                                                             </li>
@@ -259,26 +259,39 @@ export default {
                                                                         <li  style="height: 48px;" v-if="permissions.includes('manage-driver-needed-document')">
                                                                             <Link href="/driver-needed-documents"  class="list-unstyled  mt-4 ">{{$t("driver-needed-documents")}}</Link>
                                                                         </li>
-                                                                        <li  style="height: 81px;" v-if="permissions.includes('manage-driver-bank-info')">
-                                                                            <Link href="/driver-bank-info"  class="list-unstyled  mt-5 ">{{$t("driver-bank-info")}}</Link>
+                                                                        <li  style="height: 57px;" v-if="permissions.includes('manage-driver-bank-info')">
+                                                                            <Link href="/driver-bank-info"  class="list-unstyled  mt-4 ">{{$t("driver-bank-info")}}</Link>
                                                                         </li>
                                                                     </ul>                                                                    
                                                                 </div>   
                                                             </li>
                                                             <!-- End Driver Management -->
                                                              <!-- Loyalty rewards section -->
-                                                            <li ref="loyaltySection" style="margin-top: 407px;">
-                                                            <div class="first-list" >
-                                                                <div class="list-wrap" v-if="permissions.includes('loyalty-rewards')">
-                                                                    <BLink href="/referral-settings" class="menu-item ">
-                                                                        <!-- <span>{{$t("loyalty-rewards")}}</span> -->
-                                                                        <span>{{$t("referral-settings")}}</span>
-                                                                    </BLink>
-                                                                </div>  
+                                                            <li ref="loyaltySection" style="margin-top: 415px;">
+                                                                <div class="first-list" >
+                                                                    <div class="list-wrap" v-if="permissions.includes('referral-settings-view')">
+                                                                        <BLink href="javascript:void(0);" class="menu-item ">
+                                                                            <span>{{ $t("referral-management") }}</span>
+                                                                        </BLink>
+                                                                    </div>  
+                                                                    <ul class="second-list">
+                                                                        <li v-if="permissions.includes('referral-dashboard-view')">
+                                                                            <Link href="/referral-dashboard" class="list-unstyled ">{{ $t("referral-dashboard") }}</Link>
+                                                                        </li>
+                                                                        <li style="height: 50px;" v-if="permissions.includes('referral-settings-view')">
+                                                                            <Link href="/referral-settings" class="list-unstyled mt-3">{{ $t("user-referral-settings") }}</Link>
+                                                                        </li>
+                                                                        <li style="height: 55px;" v-if="permissions.includes('driver-referral-settings-view')">
+                                                                            <Link href="/driver-referral-settings"  class="list-unstyled mt-3">{{ $t("driver-referral-settings") }}</Link>
+                                                                        </li>
+                                                                        <li style="height: 50px;" v-if="permissions.includes('referral-transaltion-view')">
+                                                                            <Link href="/referral-translation"  class="list-unstyled mt-3 ">{{ $t("referral-translation") }}</Link>
+                                                                        </li>
+                                                                    </ul>
                                                                 </div>    
                                                             </li>
                                                             <!-- End Loyalty rewards -->
-                                                            <li  style="margin-top: 30px" v-if="permissions.includes('admin')">
+                                                            <li  style="margin-top: 228px" v-if="permissions.includes('admin')">
                                                                 <Link href="/admins" class="menu-item "><span>{{$t("admin-management")}}
                                                                         </span></Link>
                                                             </li>
@@ -321,7 +334,7 @@ export default {
                                                             <!-- End Owner  -->
                                                              
                                                             <!-- Report Collapsible Section -->
-                                                            <li ref="reportSection" style="margin-top:448px;">
+                                                            <li ref="reportSection" style="margin-top:465px;">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('report-management')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">
@@ -389,8 +402,8 @@ export default {
                                                                     <li v-if="permissions.includes('general-settings-view')">
                                                                         <Link href="/general-settings" class="list-unstyled ">{{$t("general-settings")}}</Link>
                                                                     </li>
-                                                                    <li style="height: 50px;" v-if="permissions.includes('customization-settings-view')">
-                                                                        <Link href="/customization-settings"  class="list-unstyled mt-3 ">{{$t("customization-settings")}}</Link>
+                                                                    <li style="height: 59px;" v-if="permissions.includes('customization-settings-view')">
+                                                                        <Link href="/customization-settings"  class="list-unstyled mt-4">{{$t("customization-settings")}}</Link>
                                                                     </li>
                                                                     <li style="height: 50px;" v-if="permissions.includes('transport-ride-settings-view')">
                                                                         <Link href="/transport-ride-settings"  class="list-unstyled mt-3 ">{{$t("transport-ride-settings")}}</Link>
@@ -403,7 +416,7 @@ export default {
                                                             </li>
                                                             <!-- End business  -->
                                                               <!-- App Settings Collapsible Section -->
-                                                            <li ref="appSection" style="margin-top: 200px;">
+                                                            <li ref="appSection" style="margin-top: 230px;">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('manage-app-settings')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">
@@ -414,17 +427,17 @@ export default {
                                                                         <li v-if="permissions.includes('wallet-settings-view')">
                                                                             <Link href="/wallet-settings" class="list-unstyled ">{{$t("wallet-settings")}}</Link>
                                                                         </li>
-                                                                        <li v-if="permissions.includes('tip-settings-view')">
-                                                                            <Link href="/tip-settings" class="list-unstyled ">{{$t("tip-settings")}}</Link>
+                                                                        <li style="height: 50px;"  v-if="permissions.includes('tip-settings-view')">
+                                                                            <Link href="/tip-settings" class="list-unstyled mt-4 ">{{$t("tip-settings")}}</Link>
                                                                         </li>
-                                                                        <li v-if="permissions.includes('manage-country')">
-                                                                            <Link href="/country" class="list-unstyled">{{$t("country")}}</Link>
+                                                                        <li  style="height: 50px;" v-if="permissions.includes('manage-country')">
+                                                                            <Link href="/country" class="list-unstyled mt-4">{{$t("country")}}</Link>
                                                                         </li>
-                                                                        <li v-if="permissions.includes('app_modules_view')">
-                                                                            <Link href="/app_modules" class="list-unstyled">{{$t("app_modules")}}</Link>
+                                                                        <li  style="height: 50px;" v-if="permissions.includes('app_modules_view')">
+                                                                            <Link href="/app_modules" class="list-unstyled mt-4">{{$t("app_modules")}}</Link>
                                                                         </li>
-                                                                        <li  style="height: 60px;" v-if="permissions.includes('onboarding-screen-settings-view')">
-                                                                            <Link href="onboarding-screen"  class="list-unstyled  mt-4 ">{{$t("onboard-screens")}}</Link>
+                                                                        <li  style="height: 66px;" v-if="permissions.includes('onboarding-screen-settings-view')">
+                                                                            <Link href="onboarding-screen"  class="list-unstyled  mt-5 ">{{$t("onboard-screens")}}</Link>
                                                                         </li>
                                                                     </ul>  
                                                                 </div> 
@@ -432,7 +445,7 @@ export default {
                                                             </li>
                                                             <!-- End App settings  -->
                                                                  <!-- third party Collapsible Section -->
-                                                            <li ref="thirdSection" style="margin-top: 400px;">
+                                                            <li ref="thirdSection" style="margin-top: 320px;">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('manage-third-party-settings')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">
@@ -464,7 +477,7 @@ export default {
                                                                     </ul>                                                                    
                                                                 </div>
                                                             </li>
-                                                            <li ref="cmdSection"style="margin-top: 440px">
+                                                            <li ref="cmdSection"style="margin-top: 460px">
                                                                 <div class="first-list" >
                                                                     <div class="list-wrap" v-if="permissions.includes('cms-landing-website')">
                                                                         <BLink href="javascript:void(0);" class="menu-item ">

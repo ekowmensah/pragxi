@@ -783,14 +783,14 @@ class ManageOwnerController extends BaseController
 
         $status = $request->status ? 1 : 0;
 
-        if($neededDoc != $uploadedDoc){
+        if($neededDoc != $uploadedDoc || $neededDoc = 0){
             return response()->json([
                 'status' => 'failure',
                 'message' => 'Driver document Disapproved.',
                 'data' =>'uploaddocument'
-            ]);          
+            ]);
         }
-    
+
         $owner->update([
             'approve'=>$request->status,
             'reason' =>Null

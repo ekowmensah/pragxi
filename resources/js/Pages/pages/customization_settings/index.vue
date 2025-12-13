@@ -52,7 +52,7 @@ export default {
       show_wallet_money_transfer_feature_on_mobile_app: props.settings.show_wallet_money_transfer_feature_on_mobile_app === '1',
       show_wallet_money_transfer_feature_on_mobile_app_for_driver: props.settings.show_wallet_money_transfer_feature_on_mobile_app_for_driver === '1',
       show_wallet_money_transfer_feature_on_mobile_app_for_owner: props.settings.show_wallet_money_transfer_feature_on_mobile_app_for_owner === '1',
-      show_email_otp_feature_on_mobile_app: props.settings.show_email_otp_feature_on_mobile_app === '1',
+      //show_email_otp_feature_on_mobile_app: props.settings.show_email_otp_feature_on_mobile_app === '1',
       // show_bank_info_feature_on_mobile_app: props.settings.show_bank_info_feature_on_mobile_app === '1',
       show_card_payment_feature: props.settings.show_card_payment_feature === '1',
       show_ride_otp_feature: props.settings.show_ride_otp_feature === '1',
@@ -86,6 +86,30 @@ export default {
       enable_maximum_distance_feature:props.settings.enable_maximum_distance_feature === '1',
       how_many_times_a_driver_can_enable_the_my_route_booking_per_day:props.settings.how_many_times_a_driver_can_enable_the_my_route_booking_per_day || 1,
       enable_my_route_booking_feature:props.settings.enable_my_route_booking_feature === '1',
+      // enable_email_login:props.settings.enable_email_login === '1',
+      enable_user_sign_in_email_otp: props.settings.enable_user_sign_in_email_otp === '1',
+      enable_user_sign_in_email_password: props.settings.enable_user_sign_in_email_password === '1',
+      enable_user_sign_in_mobile_otp: props.settings.enable_user_sign_in_mobile_otp === '1',
+      enable_user_sign_in_mobile_password: props.settings.enable_user_sign_in_mobile_password === '1',
+      // enable_user_sign_up_email_otp: props.settings.enable_user_sign_up_email_otp === '1',
+      // enable_user_sign_up_email_password: props.settings.enable_user_sign_up_email_password === '1',
+      // enable_user_sign_up_mobile_otp: props.settings.enable_user_sign_up_mobile_otp === '1',
+      // enable_user_sign_up_mobile_password: props.settings.enable_user_sign_up_mobile_password === '1',
+      enable_driver_sign_in_email_otp: props.settings.enable_driver_sign_in_email_otp === '1',
+      enable_driver_sign_in_email_password: props.settings.enable_driver_sign_in_email_password === '1',
+      enable_driver_sign_in_mobile_otp: props.settings.enable_driver_sign_in_mobile_otp === '1',
+      enable_driver_sign_in_mobile_password: props.settings.enable_driver_sign_in_mobile_password === '1',
+      enable_owner_sign_in_email_otp: props.settings.enable_owner_sign_in_email_otp === '1',
+      enable_owner_sign_in_email_password: props.settings.enable_owner_sign_in_email_password === '1',
+      enable_owner_sign_in_mobile_otp: props.settings.enable_owner_sign_in_mobile_otp === '1',
+      enable_owner_sign_in_mobile_password: props.settings.enable_owner_sign_in_mobile_password === '1',
+      enable_fixed_fare: props.settings.enable_fixed_fare === '1',
+      enable_user_email_login:props.settings.enable_user_email_login === '1',
+      enable_user_mobile_login:props.settings.enable_user_mobile_login === '1',
+      enable_driver_email_login:props.settings.enable_driver_email_login === '1',
+      enable_driver_mobile_login:props.settings.enable_driver_mobile_login === '1',
+      enable_owner_email_login:props.settings.enable_owner_email_login === '1',
+      enable_owner_mobile_login:props.settings.enable_owner_mobile_login === '1',
     });
 
     const validationRules = {};
@@ -143,7 +167,247 @@ const cancelModal = () => {
 //   showModal.value = true; // Show the modal
 // };
 
-const confirmToggle = async (field, value) => {
+  const confirmToggle = async (field, value) => {
+
+   // user login //
+    const userEmailLogin = form.enable_user_email_login;
+    const userEmailOtp = form.enable_user_sign_in_email_otp;
+    const userEmailPwd = form.enable_user_sign_in_email_password;
+
+    const userMobileLogin = form.enable_user_mobile_login;
+    const userMobileOtp = form.enable_user_sign_in_mobile_otp;
+    const userMobilePwd = form.enable_user_sign_in_mobile_password;
+
+    // Email Login
+    if (field === "enable_user_email_login") {
+      if (value === true) {
+        form.enable_user_sign_in_email_otp = true;
+        form.enable_user_sign_in_email_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!userMobileLogin) {
+          form.enable_user_email_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_user_sign_in_email_otp = false;
+        form.enable_user_sign_in_email_password = false;
+      }
+      return;
+    }
+
+    //Mobile Login
+    if (field === "enable_user_mobile_login") {
+      if (value === true) {
+        form.enable_user_sign_in_mobile_otp = true;
+        form.enable_user_sign_in_mobile_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!userEmailLogin) {
+          form.enable_user_mobile_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_user_sign_in_mobile_otp = false;
+        form.enable_user_sign_in_mobile_password = false;
+      }
+      return;
+    }
+    //  Email Login Methods
+    if (!userEmailLogin && (field === "enable_user_sign_in_email_otp" || field === "enable_user_sign_in_email_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Email Login first."));
+      }
+      return;
+    }
+    if (userEmailLogin && (field === "enable_user_sign_in_email_otp" || field === "enable_user_sign_in_email_password")) {
+      const newUserOtp = field === "enable_user_sign_in_email_otp" ? value : userEmailOtp;
+      const newUserPwd = field === "enable_user_sign_in_email_password" ? value : userEmailPwd;
+      if (!newUserOtp && !newUserPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Email Login method must be enabled."));
+        return;
+      }
+    }
+    // Mobile Login Methods
+    if (!userMobileLogin && (field === "enable_user_sign_in_mobile_otp" || field === "enable_user_sign_in_mobile_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Mobile Login first."));
+      }
+      return;
+    }
+    if (userMobileLogin && (field === "enable_user_sign_in_mobile_otp" || field === "enable_user_sign_in_mobile_password")) {
+      const newUserOtp = field === "enable_user_sign_in_mobile_otp" ? value : userMobileOtp;
+      const newUserPwd = field === "enable_user_sign_in_mobile_password" ? value : userMobilePwd;
+      if (!newUserOtp && !newUserPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Mobile Login method must be enabled."));
+        return;
+      }
+    }
+
+
+
+    // Driver login //
+    const driverEmailLogin = form.enable_driver_email_login;
+    const driverEmailOtp = form.enable_driver_sign_in_email_otp;
+    const driverEmailPwd = form.enable_driver_sign_in_email_password;
+
+    const driverMobileLogin = form.enable_driver_mobile_login;
+    const driverMobileOtp = form.enable_driver_sign_in_mobile_otp;
+    const driverMobilePwd = form.enable_driver_sign_in_mobile_password;
+     
+        // Email Login
+    if (field === "enable_driver_email_login") {
+      if (value === true) {
+        form.enable_driver_sign_in_email_otp = true;
+        form.enable_driver_sign_in_email_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!driverMobileLogin) {
+          form.enable_driver_email_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_driver_sign_in_email_otp = false;
+        form.enable_driver_sign_in_email_password = false;
+      }
+      return;
+    }
+
+    //Mobile Login
+    if (field === "enable_driver_mobile_login") {
+      if (value === true) {
+        form.enable_driver_sign_in_mobile_otp = true;
+        form.enable_driver_sign_in_mobile_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!driverEmailLogin) {
+          form.enable_driver_mobile_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_driver_sign_in_mobile_otp = false;
+        form.enable_driver_sign_in_mobile_password = false;
+      }
+      return;
+    }
+    //  Email Login Methods
+    if (!driverEmailLogin && (field === "enable_driver_sign_in_email_otp" || field === "enable_driver_sign_in_email_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Email Login first."));
+      }
+      return;
+    }
+    if (driverEmailLogin && (field === "enable_driver_sign_in_email_otp" || field === "enable_driver_sign_in_email_password")) {
+      const newDriverOtp = field === "enable_driver_sign_in_email_otp" ? value : driverEmailOtp;
+      const newDriverPwd = field === "enable_driver_sign_in_email_password" ? value : driverEmailPwd;
+      if (!newDriverOtp && !newDriverPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Email Login method must be enabled."));
+        return;
+      }
+    }
+    // Mobile Login Methods
+    if (!driverMobileLogin && (field === "enable_driver_sign_in_mobile_otp" || field === "enable_driver_sign_in_mobile_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Mobile Login first."));
+      }
+      return;
+    }
+    if (driverMobileLogin && (field === "enable_driver_sign_in_mobile_otp" || field === "enable_driver_sign_in_mobile_password")) {
+      const newDriverOtp = field === "enable_driver_sign_in_mobile_otp" ? value : driverMobileOtp;
+      const newDriverPwd = field === "enable_driver_sign_in_mobile_password" ? value : driverMobilePwd;
+      if (!newDriverOtp && !newDriverPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Mobile Login method must be enabled."));
+        return;
+      }
+    }
+
+   //Owner email and mobile login //
+
+    const ownerEmailLogin = form.enable_owner_email_login;
+    const ownerEmailOtp = form.enable_owner_sign_in_email_otp;
+    const ownerEmailPwd = form.enable_owner_sign_in_email_password;
+
+    const ownerMobileLogin = form.enable_owner_mobile_login;
+    const ownerMobileOtp = form.enable_owner_sign_in_mobile_otp;
+    const ownerMobilePwd = form.enable_owner_sign_in_mobile_password;
+           // Email Login
+    if (field === "enable_owner_email_login") {
+      if (value === true) {
+        form.enable_owner_sign_in_email_otp = true;
+        form.enable_owner_sign_in_email_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!ownerMobileLogin) {
+          form.enable_owner_email_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_owner_sign_in_email_otp = false;
+        form.enable_owner_sign_in_mobile_password = false;
+      }
+      return;
+    }
+
+    //Mobile Login
+    if (field === "enable_owner_mobile_login") {
+      if (value === true) {
+        form.enable_owner_sign_in_mobile_otp = true;
+        form.enable_owner_sign_in_mobile_password = false;
+      } else {
+        // Prevent both login types from being off
+        if (!ownerEmailLogin) {
+          form.enable_owner_mobile_login = true;
+          Swal.fire(t("At least one login type must be enabled."));
+          return;
+        }
+        form.enable_owner_sign_in_mobile_otp = false;
+        form.enable_owner_sign_in_mobile_password = false;
+      }
+      return;
+    }
+    //  Email Login Methods
+    if (!ownerEmailLogin && (field === "enable_owner_sign_in_email_otp" || field === "enable_owner_sign_in_email_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Email Login first."));
+      }
+      return;
+    }
+    if (ownerEmailLogin && (field === "enable_owner_sign_in_email_otp" || field === "enable_owner_sign_in_email_password")) {
+      const newOwnerOtp = field === "enable_owner_sign_in_email_otp" ? value : ownerEmailOtp;
+      const newOwnerPwd = field === "enable_owner_sign_in_email_password" ? value : ownerEmailPwd;
+      if (!newOwnerOtp && !newOwnerPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Email Login method must be enabled."));
+        return;
+      }
+    }
+    // Mobile Login Methods
+    if (!ownerMobileLogin && (field === "enable_owner_sign_in_mobile_otp" || field === "enable_owner_sign_in_mobile_password")) {
+      if (value === true) {
+        form[field] = false;
+        Swal.fire(t("Please enable Mobile Login first."));
+      }
+      return;
+    }
+    if (ownerMobileLogin && (field === "enable_owner_sign_in_mobile_otp" || field === "enable_owner_sign_in_mobile_password")) {
+      const newOwnerOtp = field === "enable_owner_sign_in_mobile_otp" ? value : ownerMobileOtp;
+      const newOwnerPwd = field === "enable_owner_sign_in_mobile_password" ? value : ownerMobilePwd;
+      if (!newOwnerOtp && !newOwnerPwd) {
+        form[field] = true;
+        Swal.fire(t("At least one Mobile Login method must be enabled."));
+        return;
+      }
+    }  
+
       if(props.app_for == "demo"){
         form[field] = !value;
         Swal.fire(t('error'), t('you_are_not_authorised'), 'error');
@@ -173,7 +437,7 @@ const confirmToggle = async (field, value) => {
         console.error('Error updating status', error);
         form[field] = !value; // Reset toggle if error occurs
       }
-    };
+  };
 
 
 
@@ -503,7 +767,7 @@ const confirmToggle = async (field, value) => {
                         <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_wallet_money_transfer_feature_on_mobile_app_for_owner }}</span>
                       </div>
                     </div>
-                    <div class="col-sm-6">
+                    <!-- <div class="col-sm-6">
                       <div class="mb-3">
                         <div class="border rounded">
                           <div class="row">
@@ -527,8 +791,8 @@ const confirmToggle = async (field, value) => {
                         </div>
                         <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error.show_email_otp_feature_on_mobile_app }}</span>
                       </div>
-                    </div>
-                  </div>
+                    </div>-->
+                  </div> 
                   <div class="row">
                     <div class="col-sm-6">
                       <div class="mb-3">
@@ -1017,6 +1281,56 @@ const confirmToggle = async (field, value) => {
                         <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                       </div>
                     </div> 
+                    <!-- <div class="col-sm-6 mt-4">
+                      <div class="mb-0">
+                        <div class="border rounded">
+                          <div class="row">
+                            <div class="col">
+                              <label class="form-check-label p-2 mt-2" for="enable_email_login">{{$t("enable_email_login")}}</label>
+                            </div>
+                            <div class="col">
+                              <div class="form-check form-switch form-switch-md float-end p-2">
+                                <input
+                                  type="checkbox"
+                                  :placeholder="'Enable Email login'"
+                                  :offPlaceholder="'Disable Email Login'"
+                                  class="form-check-input"
+                                  id="enable_email_login"
+                                  v-model="form.enable_email_login"
+                                  @change.prevent="confirmToggle('enable_email_login', form.enable_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                                />                         
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>  -->
+                     <div class="col-sm-6 mt-4">
+                      <div class="mb-0">
+                        <div class="border rounded">
+                          <div class="row">
+                            <div class="col">
+                              <label class="form-check-label p-2 mt-2" for="enable_fixed_fare">{{$t("enable_fixed_fare")}}</label>
+                            </div>
+                            <div class="col">
+                              <div class="form-check form-switch form-switch-md float-end p-2">
+                                <input
+                                  type="checkbox"
+                                  :placeholder="'Enable Fixed Fare'"
+                                  :offPlaceholder="'Disable Fixed Fare'"
+                                  class="form-check-input"
+                                  id="enable_fixed_fare"
+                                  v-model="form.enable_fixed_fare"
+                                  @change.prevent="confirmToggle('enable_fixed_fare', form.enable_fixed_fare, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                                />                         
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
                   </div>
             </BCardBody>
             <BCardFooter>
@@ -1097,56 +1411,6 @@ const confirmToggle = async (field, value) => {
                     <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
                   </div>
                 </div>   
-                <div class="col-sm-6 mt-4">
-                  <div class="mb-0">
-                    <div class="border rounded">
-                      <div class="row">
-                        <div class="col">
-                          <label class="form-check-label p-2 mt-2" for="enable_pet_preference_for_user">{{$t("enable_pet_preference_for_user")}}</label>
-                        </div>
-                        <div class="col">
-                          <div class="form-check form-switch form-switch-md float-end p-2">
-                            <input
-                              type="checkbox"
-                              :placeholder="'Users can bring Their pets along for taxi rides, making travel more enjoyable and convenient for pet USers'"
-                              :offPlaceholder="'Users will not be able to bring pets along for taxi rides, and alternative transportation options may need to be considered'"
-                              class="form-check-input"
-                              id="enable_pet_preference_for_user"
-                              v-model="form.enable_pet_preference_for_user"
-                              @change.prevent="confirmToggle('enable_pet_preference_for_user', form.enable_pet_preference_for_user, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />                    
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
-                  </div>
-                </div>
-                <div class="col-sm-6 mt-4">
-                  <div class="mb-0">
-                    <div class="border rounded">
-                      <div class="row">
-                        <div class="col">
-                          <label class="form-check-label p-2 mt-2" for="enable_luggage_preference_for_user">{{$t("enable_luggage_preference_for_user")}}</label>
-                        </div>
-                        <div class="col">
-                          <div class="form-check form-switch form-switch-md float-end p-2">
-                            <input
-                              type="checkbox"
-                              :placeholder="'Luggage preference is enabled. You can specify your luggage needs for taxi rides, ensuring your belongings are comfortably accommodated'"
-                              :offPlaceholder="'Luggage preference is disabled. Standard luggage capacity will apply, and you may need to consider alternative transportation options if traveling with larger items'"
-                              class="form-check-input"
-                              id="enable_luggage_preference_for_user"
-                              v-model="form.enable_luggage_preference_for_user"
-                              @change.prevent="confirmToggle('enable_luggage_preference_for_user', form.enable_luggage_preference_for_user, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
-                            />                      
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
-                  </div>
-                </div> 
                 <div class="col-sm-6 mt-4">
                   <div class="mb-0">
                     <div class="border rounded">
@@ -1250,10 +1514,602 @@ const confirmToggle = async (field, value) => {
                     <span v-for="(error, index) in errors.how_many_times_a_driver_can_enable_the_my_route_booking_per_day" :key="index" class="text-danger">{{ error }}</span>
                   </div>
                 </div>
-                <div class="col-lg-12">
-                  <div class="text-end">
-                    <button type="submit" class="btn btn-primary"> {{ settings ? $t('update') : $t('save') }}</button>
+              </div>
+            </BCardFooter>
+            <BCardFooter>
+              <h5>{{$t("user_sign_in")}}</h5>
+              <div class="row">
+              <div class="col-sm-6 mt-4">
+                <div class="mb-0">
+                  <div class="border rounded">
+                    <div class="row">
+                      <div class="col">
+                        <label class="form-check-label p-2 mt-2" for="enable_user_email_login">{{$t("enable_user_email_login")}}</label>
+                      </div>
+                      <div class="col">
+                        <div class="form-check form-switch form-switch-md float-end p-2">
+                          <input
+                            type="checkbox"
+                            :placeholder="'Enable User Email login'"
+                            :offPlaceholder="'Disable User Email Login'"
+                            class="form-check-input"
+                            id="enable_user_email_login"
+                            v-model="form.enable_user_email_login"
+                            @change.prevent="confirmToggle('enable_user_email_login', form.enable_user_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                          />                         
+                        </div>
+                      </div>
+                    </div>
                   </div>
+                  <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                </div>
+              </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_in_email_otp">{{$t("enable_email_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email OTP required for sign-in when enabled'"
+                              :offPlaceholder="'Email OTP not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_in_email_otp"
+                              v-model="form.enable_user_sign_in_email_otp"
+                              @change.prevent="confirmToggle('enable_user_sign_in_email_otp', form.enable_user_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_in_email_password">{{$t("enable_email_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email Password required for sign-in when enabled'"
+                              :offPlaceholder="'Email Password not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_in_email_password"
+                              v-model="form.enable_user_sign_in_email_password"
+                              @change.prevent="confirmToggle('enable_user_sign_in_email_password', form.enable_user_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+              <div class="col-sm-6 mt-4">
+                <div class="mb-0">
+                  <div class="border rounded">
+                    <div class="row">
+                      <div class="col">
+                        <label class="form-check-label p-2 mt-2" for="enable_user_mobile_login">{{$t("enable_user_mobile_login")}}</label>
+                      </div>
+                      <div class="col">
+                        <div class="form-check form-switch form-switch-md float-end p-2">
+                          <input
+                            type="checkbox"
+                            :placeholder="'Enable User Mobile login'"
+                            :offPlaceholder="'Disable User Mobile Login'"
+                            class="form-check-input"
+                            id="enable_user_mobile_login"
+                            v-model="form.enable_user_mobile_login"
+                            @change.prevent="confirmToggle('enable_user_mobile_login', form.enable_user_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                          />                         
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                </div>
+              </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_in_mobile_otp">{{$t("enable_mobile_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile OTP required for sign-in when enabled'"
+                              :offPlaceholder="'Mobile OTP not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_in_mobile_otp"
+                              v-model="form.enable_user_sign_in_mobile_otp"
+                              @change.prevent="confirmToggle('enable_user_sign_in_mobile_otp', form.enable_user_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_in_mobile_password">{{$t("enable_mobile_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile Password required for sign-in when enabled'"
+                              :offPlaceholder="'Mobile Password not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_in_mobile_password"
+                              v-model="form.enable_user_sign_in_mobile_password"
+                              @change.prevent="confirmToggle('enable_user_sign_in_mobile_password', form.enable_user_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+            </BCardFooter>
+            <!-- <BCardFooter>
+              <h5>{{$t("user_sign_up")}}</h5>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_up_email_otp">{{$t("enable_email_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email OTP required for sign-up when enabled'"
+                              :offPlaceholder="'Email OTP not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_up_email_otp"
+                              v-model="form.enable_user_sign_up_email_otp"
+                              @change.prevent="confirmToggle('enable_user_sign_up_email_otp', form.enable_user_sign_up_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_up_email_password">{{$t("enable_email_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email Password required for sign-up when enabled'"
+                              :offPlaceholder="'Email Password not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_up_email_password"
+                              v-model="form.enable_user_sign_up_email_password"
+                              @change.prevent="confirmToggle('enable_user_sign_up_email_password', form.enable_user_sign_up_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_up_mobile_otp">{{$t("enable_mobile_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile OTP required for sign-up when enabled'"
+                              :offPlaceholder="'Mobile OTP not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_up_mobile_otp"
+                              v-model="form.enable_user_sign_up_mobile_otp"
+                              @change.prevent="confirmToggle('enable_user_sign_up_mobile_otp', form.enable_user_sign_up_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_user_sign_up_mobile_password">{{$t("enable_mobile_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile Password required for sign-up when enabled'"
+                              :offPlaceholder="'Mobile Password not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_user_sign_up_mobile_password"
+                              v-model="form.enable_user_sign_up_mobile_password"
+                              @change.prevent="confirmToggle('enable_user_sign_up_mobile_password', form.enable_user_sign_up_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+            </BCardFooter>-->
+            <BCardFooter> 
+              <h5>{{$t("driver_sign_in")}}</h5>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_email_login">{{$t("enable_driver_email_login")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Enable Driver Email Login'"
+                              :offPlaceholder="'Disable Driver Email Login'"
+                              class="form-check-input"
+                              id="enable_driver_email_login"
+                              v-model="form.enable_driver_email_login"
+                              @change.prevent="confirmToggle('enable_driver_email_login', form.enable_driver_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_sign_in_email_otp">{{$t("enable_email_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email OTP required for sign-in when enabled'"
+                              :offPlaceholder="'Email OTP not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_driver_sign_in_email_otp"
+                              v-model="form.enable_driver_sign_in_email_otp"
+                              @change.prevent="confirmToggle('enable_driver_sign_in_email_otp', form.enable_driver_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_sign_in_email_password">{{$t("enable_email_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email Password required for sign-in when enabled'"
+                              :offPlaceholder="'Email Password not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_driver_sign_in_email_password"
+                              v-model="form.enable_driver_sign_in_email_password"
+                              @change.prevent="confirmToggle('enable_driver_sign_in_email_password', form.enable_driver_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+               <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_mobile_login">{{$t("enable_driver_mobile_login")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Enable Driver Mobile Login'"
+                              :offPlaceholder="'Disable Driver Mobile Login'"
+                              class="form-check-input"
+                              id="enable_driver_mobile_login"
+                              v-model="form.enable_driver_mobile_login"
+                              @change.prevent="confirmToggle('enable_driver_mobile_login', form.enable_driver_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_sign_in_mobile_otp">{{$t("enable_mobile_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile OTP required for sign-in when enabled'"
+                              :offPlaceholder="'Mobile OTP not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_driver_sign_in_mobile_otp"
+                              v-model="form.enable_driver_sign_in_mobile_otp"
+                              @change.prevent="confirmToggle('enable_driver_sign_in_mobile_otp', form.enable_driver_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_driver_sign_in_mobile_password">{{$t("enable_mobile_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile Password required for sign-in when enabled'"
+                              :offPlaceholder="'Mobile Password not required for sign-in when disabled'"
+                              class="form-check-input"
+                              id="enable_driver_sign_in_mobile_password"
+                              v-model="form.enable_driver_sign_in_mobile_password"
+                              @change.prevent="confirmToggle('enable_driver_sign_in_mobile_password', form.enable_driver_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+            </BCardFooter>
+            <BCardFooter>
+              <h5>{{$t("owner_sign_in")}}</h5>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_owner_email_login">{{$t("enable_owner_email_login")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Enable Owner Email Login'"
+                              :offPlaceholder="'disable Owner Email Login'"
+                              class="form-check-input"
+                              id="enable_owner_email_login"
+                              v-model="form.enable_owner_email_login"
+                              @change.prevent="confirmToggle('enable_owner_email_login', form.enable_owner_email_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for=" enable_owner_sign_in_email_otp">{{$t("enable_email_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email OTP required for sign-up when enabled'"
+                              :offPlaceholder="'Email OTP not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id=" enable_owner_sign_in_email_otp"
+                              v-model="form.enable_owner_sign_in_email_otp"
+                             @change.prevent="confirmToggle('enable_owner_sign_in_email_otp', form.enable_owner_sign_in_email_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_owner_sign_in_email_password">{{$t("enable_email_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Email Password required for sign-up when enabled'"
+                              :offPlaceholder="'Email Password not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_owner_sign_in_email_password"
+                              v-model="form.enable_owner_sign_in_email_password"
+                             @change.prevent="confirmToggle('enable_owner_sign_in_email_password', form.enable_owner_sign_in_email_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_owner_mobile_login">{{$t("enable_owner_mobile_login")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Enable Owner Mobile Login'"
+                              :offPlaceholder="'disable Owner Mobile Login'"
+                              class="form-check-input"
+                              id="enable_owner_mobile_login"
+                              v-model="form.enable_owner_mobile_login"
+                              @change.prevent="confirmToggle('enable_owner_mobile_login', form.enable_owner_mobile_login, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="row">
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_owner_sign_in_mobile_otp">{{$t("enable_mobile_otp")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile OTP required for sign-up when enabled'"
+                              :offPlaceholder="'Mobile OTP not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_owner_sign_in_mobile_otp"
+                              v-model="form.enable_owner_sign_in_mobile_otp"
+                              @change.prevent="confirmToggle('enable_owner_sign_in_mobile_otp', form.enable_owner_sign_in_mobile_otp, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+                <div class="col-sm-6 mt-4">
+                  <div class="mb-0">
+                    <div class="border rounded">
+                      <div class="row">
+                        <div class="col">
+                          <label class="form-check-label p-2 mt-2" for="enable_owner_sign_in_mobile_password">{{$t("enable_mobile_password")}}</label>
+                        </div>
+                        <div class="col">
+                          <div class="form-check form-switch form-switch-md float-end p-2">
+                            <input
+                              type="checkbox"
+                              :placeholder="'Mobile Password required for sign-up when enabled'"
+                              :offPlaceholder="'Mobile Password not required for sign-up when disabled'"
+                              class="form-check-input"
+                              id="enable_owner_sign_in_mobile_password"
+                              v-model="form.enable_owner_sign_in_mobile_password"
+                              @change.prevent="confirmToggle('enable_owner_sign_in_mobile_password', form.enable_owner_sign_in_mobile_password, $event.target.placeholder, $event.target.getAttribute('offPlaceholder'))"
+                            />                         
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span v-for="(error, index) in errors.name" :key="index" class="text-danger">{{ error }}</span>
+                  </div>
+                </div> 
+              </div>
+              <div class="col-lg-12 mt-3">
+                <div class="text-end">
+                  <button type="submit" class="btn btn-primary"> {{ settings ? $t('update') : $t('save') }}</button>
                 </div>
               </div>
             </BCardFooter>

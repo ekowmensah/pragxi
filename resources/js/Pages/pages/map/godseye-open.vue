@@ -281,7 +281,47 @@ export default {
 
         onMounted(() => {
             initializeMap();
+            const refresh = localStorage.getItem('refreshMethod') ?? 0; 
+            refresh_Method.value = refresh;
+
+            applyRefreshMethod(refresh);
         });
+        
+
+        const refresh_Method = ref();
+        const refresh_btn = ref(false);
+        const myInterval = ref(null);
+
+        const refreshMethod  = async(refreshvalue) =>{            
+            localStorage.setItem('refreshMethod', refreshvalue);
+            applyRefreshMethod(refreshvalue);
+
+        }
+        const refreshBtn = async ()=>{
+            await fetchNearbyDrivers();            
+        }
+        const applyRefreshMethod = (refresh) => {
+
+            // clear existing interval
+            if (myInterval.value) {
+                clearInterval(myInterval.value);
+                myInterval.value = null;
+            }
+
+            if (refresh == 0) {
+                refresh_btn.value = false;
+
+                // start interval
+                myInterval.value = setInterval(async () => {
+                    await fetchNearbyDrivers();
+                }, 1000);
+
+            } else {
+                refresh_btn.value = true;                
+                clearInterval(myInterval.value);
+                myInterval.value = null;
+            }
+        };
 
         return {
             fetchData: debounce(fetchNearbyDrivers, 300),
@@ -299,7 +339,11 @@ export default {
             applyFilters,
             modalShow,
             modalFilter,
-            selectedModes
+            selectedModes,            
+            refreshMethod,
+            refresh_Method,
+            refresh_btn,
+            refreshBtn
         };
     },
 };
@@ -350,6 +394,28 @@ export default {
                                         :placeholder="$t('select_vehicle_types')"
                                         id="select_service_location"
                                     />
+                                    </div>
+                                </div>
+                                           
+                                <div class="col-sm-2">
+                                    <div>
+                                        <div class="mb-3">
+                                        <label for="type" class="form-label" >{{$t("refresh_method")}}
+                                            <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="type" class="form-select" v-model="refresh_Method" @change="refreshMethod(refresh_Method)">
+                                            <option disabled value="">{{ $t("select_refresh_method") }}</option>
+                                            <option  value="0">{{ $t("automatic") }}</option>
+                                            <option  value="1">{{ $t("manual") }}</option>
+                                        </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2" v-if="refresh_btn">
+                                    <div class="mb-3 mt-4">
+                                        <BButton type="button" variant="primary" class="btn btn-md" @click="refreshBtn()">
+                                            <i class="bx bx-refresh"></i> {{$t("refresh")}}
+                                        </BButton>
                                     </div>
                                 </div>
                                 <div class="col-12 col-lg-6 d-flex gap-1">

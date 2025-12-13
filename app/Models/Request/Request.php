@@ -42,15 +42,18 @@ class Request extends Model
      *
      * @var array
      */
-    protected $fillable = ['request_number','is_later','user_id','driver_id','trip_start_time','arrived_at','accepted_at','completed_at','cancelled_at','is_driver_started','is_driver_arrived',
-    'is_trip_start','is_completed','is_cancelled','reason','cancel_method','total_distance', 'is_pet_available','is_luggage_available',
+    protected $fillable = ['request_number','is_later','user_id','driver_id','trip_start_time','arrived_at','accepted_at',
+    'cancelled_at','is_driver_started','is_driver_arrived','additional_charges_amount','instant_ride','card_token','discounted_total',
+    'is_trip_start','is_completed','is_cancelled','reason','cancel_method','total_distance', 'is_pet_available','web_booking',
     'total_time','payment_opt','is_paid','user_rated','driver_rated','promo_id','timezone','unit','is_without_destination',
-    'if_dispatch','zone_type_id','requested_currency_code','custom_reason','attempt_for_schedule','web_booking',
-    'service_location_id','company_key','dispatcher_id','book_for_other_contact','book_for_other','additional_charges_reason','additional_charges_amount',
-    'ride_otp','is_rental','rental_package_id','is_out_station','is_round_trip','return_time','request_eta_amount','is_surge_applied',
+    'if_dispatch','zone_type_id','requested_currency_code','custom_reason','attempt_for_schedule','is_luggage_available',
+    'service_location_id','company_key','dispatcher_id','book_for_other_contact','book_for_other','additional_charges_reason',
+    'ride_otp','is_rental','rental_package_id','is_out_station','is_round_trip','return_time','request_eta_amount',
     'owner_id','fleet_id','transport_type','goods_type_id','goods_type_quantity','requested_currency_symbol','payment_intent_id',
     'is_redeem','offerred_ride_fare','accepted_ride_fare','is_bid_ride','is_multiple_vehicles','no_of_vehicles','is_trip_meter',
-    'is_my_rider','order_id','store_id','poly_line','assign_method','is_manual','is_airport','is_parcel','paid_at','booked_by','instant_ride','card_token','discounted_total','parcel_type'];
+    'is_my_rider','order_id','store_id','poly_line','assign_method','is_manual','is_airport','is_parcel','paid_at','booked_by',
+    'parcel_type','is_surge_applied','completed_at','seats_taken','shared_ride',
+    ];
 
     /**
     * The accessors to append to the model's array form.
@@ -62,7 +65,7 @@ class Request extends Model
         'converted_trip_start_time','converted_arrived_at','converted_accepted_at','converted_completed_at',
         'converted_cancelled_at','converted_created_at','converted_updated_at','converted_return_time','vehicle_type_image','vehicle_type_id',
         'user_name','driver_name','ride_fare','user_rating','driver_rating','converted_trip_start_time_date',
-        'trip_status','trip_payment','payment_option'
+        'trip_status','trip_payment','payment_option','promo_discount',
     ];
     /**
      * The relationships that can be loaded with query string filtering includes.
@@ -367,6 +370,20 @@ class Request extends Model
             return Carbon::parse($this->trip_start_time)->setTimezone($timezone)->format('d/m/Y');
         }
 
+
+         /**
+         * Get formatted and converted timezone of user's Trip start time in "dd/mm/yyyy" format.
+         * @return string
+         */
+        public function getConvertedRetrunTimeDateAttribute()
+        {
+            if ($this->return_time == null) {
+                return null;
+            }
+            $timezone = $this->serviceLocationDetail ? $this->serviceLocationDetail->timezone : env('SYSTEM_DEFAULT_TIMEZONE');
+            return Carbon::parse($this->return_time)->setTimezone($timezone)->format('d/m/Y');
+        }
+
         /**
          * Get formatted and converted timezone of user's arrived at in "dd/mm/yyyy" format.
          * @return string
@@ -652,6 +669,10 @@ class Request extends Model
     public function getRideFareAttribute()
     {
         return $this->requestBill ? $this->requestBill->total_amount : null;
+    }
+    public function getPromoDiscountAttribute()
+    {
+        return $this->requestBill ? $this->requestBill->promo_discount ?? 0 : 0;
     }
     public function preferenceDetail()
     {

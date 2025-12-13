@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Auth;
 use App\Transformers\Payment\RewardPointsTransformer;
 use Log;
+use App\Models\Master\MobileAppSetting;
 
 class UserTransformer extends Transformer
 {
@@ -31,7 +32,7 @@ class UserTransformer extends Transformer
      * @var array
      */
     protected array $availableIncludes = [
-        'roles','onTripRequest','metaRequest','favouriteLocations','laterMetaRequest',
+        'roles','onTripRequest','metaRequest','favouriteLocations','laterMetaRequest'
     ];
     /**
      * Resources that can be included default.
@@ -59,8 +60,8 @@ class UserTransformer extends Transformer
             'gender' => $user->gender,
             'last_name' => $user->last_name,
             'username' => $user->username,
-            'email' => $user->email,
-            'mobile' => $user->mobile_number,
+            'email' => $user->masked_email,
+            'mobile' => $user->masked_mobile_number,
             'profile_picture' => $user->profile_picture,
             'active' => $user->active,
             'email_confirmed' => $user->email_confirmed,
@@ -110,7 +111,7 @@ class UserTransformer extends Transformer
             $distance_unit = $zone->unit == 1 ? "km" : "mi";
         }
         $params['distance_unit'] = $distance_unit;
-        $show_outstationfeature = get_settings('show_outstation_ride_feature') || get_settings('show_delivery_outstation_ride_feature');
+        $show_outstationfeature = MobileAppSetting::where('active', 1)->where('service_type','outstation')->exists();
         $params['show_outstation_ride_feature'] = $show_outstationfeature ? '1' : '0';
         $params['show_taxi_outstation_ride_feature'] = get_settings('show_outstation_ride_feature');
         $params['show_delivery_outstation_ride_feature'] = get_settings('show_delivery_outstation_ride_feature');
@@ -228,12 +229,12 @@ class UserTransformer extends Transformer
     public function includeOnTripRequest(User $user)
     {
 
-
         $enable_multiple_rides = (get_settings(Settings::ENABLE_MULTIPLE_RIDE_FEATURE));
 
         if(!$enable_multiple_rides){
+            $hours_ago = now()->subHours(4)->toDateTimeString();
 
-            $request = $user->requestDetail()->where('is_cancelled', false)->where('user_rated', false)->where('driver_id', '!=', null)->first();
+            $request = $user->requestDetail()->where('is_cancelled', false)->where('user_rated', false)->where('driver_id', '!=', null)->where('updated_at','>',$hours_ago)->first();
 
             return $request
         ? $this->item($request, new TripRequestTransformer)
@@ -381,6 +382,7 @@ class UserTransformer extends Transformer
         ? $this->item($reward_point, new RewardPointsTransformer)
         : $this->null();
     }
+
 
 
 }

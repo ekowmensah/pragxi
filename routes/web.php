@@ -87,6 +87,11 @@ use App\Http\Controllers\ColourController;
 use App\Http\Controllers\Web\PaymongoController;
 use App\Http\Controllers\UserImportController;
 use App\Http\Controllers\DriverImportController;
+use App\Http\Controllers\DispatcherAddonsController;
+use App\Http\Controllers\Web\AirtelController;
+use App\Http\Controllers\OwnerDispatcherController;
+use App\Http\Controllers\FareFixController;
+use App\Http\Controllers\Web\FedaPayController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -200,6 +205,18 @@ Route::group(['prefix' => 'set-prices', 'middleware' => 'permission:vehicle-fare
 
 });
 
+// set prices
+Route::group(['prefix' => 'farefix', 'middleware' => 'permission:vehicle-fare'], function () {
+    Route::middleware(['permission:add-price'])->get('/create/{zonetype}', [FareFixController::class, 'create'])->name('farefix.create');
+    Route::post('/store', [FareFixController::class, 'store'])->name('farefix.store');
+    Route::get('/list', [FareFixController::class, 'list'])->name('farefix.list');
+    Route::middleware(['permission:edit-price'])->get('/edit/{id}', [FareFixController::class, 'edit'])->name('farefix.edit');
+    Route::post('/update/{zoneTypePrice}', [FareFixController::class, 'update'])->name('farefix.update');
+    Route::delete('/delete/{id}', [FareFixController::class, 'destroy'])->name('farefix.delete');
+    Route::post('/update-status', [FareFixController::class, 'updateStatus'])->name('farefix.updateStatus');
+    Route::get('/{zonetype}', [FareFixController::class, 'index'])->name('farefix.index');
+});
+
 // vehicle Type
 Route::group(['prefix' => 'vehicle_type', 'middleware' => 'permission:vehicle-types'], function () {
     Route::get('/', [VehicleTypeController::class, 'index'])->name('vehicletype.index');
@@ -251,6 +268,8 @@ Route::group(['prefix' => 'promo-code', 'middleware' => 'permission:manage-promo
     Route::post('/update/{promo}', [PromoCodeController::class, 'update'])->name('promocode.update');
     Route::delete('/delete/{promo}', [PromoCodeController::class, 'destroy'])->name('promocode.delete');
     Route::post('/update-status', [PromoCodeController::class, 'updateStatus'])->name('promocode.updateStatus');
+    Route::get('/history/{promo}', [PromoCodeController::class, 'history'])->name('promocode.history');
+    Route::middleware('remove_empty_query')->get('/historyList', [PromoCodeController::class, 'historyList'])->name('promocode.historyList');
 
 });
 
@@ -464,8 +483,6 @@ Route::group(['prefix' => 'admins', 'middleware' => 'permission:admin'], functio
     Route::post('/password/update/{adminDetail}', [AdminController::class, 'updatePasswords'])->name('adminDetail.password.update');
     Route::delete('/delete/{adminDetail}', [AdminController::class, 'destroy'])->name('admin.destroy');
     Route::post('/update-status', [AdminController::class, 'updateStatus'])->name('admin.updateDocumentStatus');
-    Route::get('/password/edit/{adminDetail}', [AdminController::class, 'editPassword'])->name('admins.password.edit');
-    Route::post('/password/update/{adminDetail}', [AdminController::class, 'updatePasswords'])->name('admins.password.update');
 });
 
 
@@ -720,16 +737,16 @@ Route::group(['prefix' => 'user-import', 'middleware' => 'permission:user-import
 
 //Driver Bulk Upload
 Route::group(['prefix' => 'driver-import', 'middleware' => 'permission:user-import'], function () {
-    Route::get('/', [DriverImportController::class, 'index'])->name('userImport.index');
-    Route::middleware(['permission:add_banner_image'])->get('/create', [DriverImportController::class, 'create'])->name('userImport.create');
-    Route::get('/list', [DriverImportController::class, 'list'])->name('userImport.list');
-    Route::post('/import-file', [DriverImportController::class, 'import'])->name('userImport.import');
-    Route::get('/download-invalid-file/{id}', [DriverImportController::class, 'downloadInvalidFile'])->name('userImport.downloadInvalidFile');
-    Route::get('/reupload-invalid-file/{id}', [DriverImportController::class, 'reuploadInvalidFile'])->name('userImport.reuploadInvalidFile');
-    Route::post('/reupload-invalid-file-store/{driverImport}', [DriverImportController::class, 'reuploadInvalidFileStore'])->name('userImport.reuploadInvalidFileStore');
+    Route::get('/', [DriverImportController::class, 'index'])->name('driverImport.index');
+    Route::middleware(['permission:add_banner_image'])->get('/create', [DriverImportController::class, 'create'])->name('driverImport.create');
+    Route::get('/list', [DriverImportController::class, 'list'])->name('driverImport.list');
+    Route::post('/import-file', [DriverImportController::class, 'import'])->name('driverImport.import');
+    Route::get('/download-invalid-file/{id}', [DriverImportController::class, 'downloadInvalidFile'])->name('driverImport.downloadInvalidFile');
+    Route::get('/reupload-invalid-file/{id}', [DriverImportController::class, 'reuploadInvalidFile'])->name('driverImport.reuploadInvalidFile');
+    Route::post('/reupload-invalid-file-store/{driverImport}', [DriverImportController::class, 'reuploadInvalidFileStore'])->name('driverImport.reuploadInvalidFileStore');
 
 
-    Route::get('/sample-download', [DriverImportController::class, 'sampleDownload'])->name('userImport.sampleDownload');
+    Route::get('/sample-download', [DriverImportController::class, 'sampleDownload'])->name('driverImport.sampleDownload');
 
 });
 
@@ -744,11 +761,11 @@ Route::group(['prefix' => 'customization-settings', 'middleware' => 'permission:
 });
 
 //Peak Zone Setting
-// Route::group(['prefix' => 'peakzone-setting', 'middleware' => 'permission:peak-zone-settings-view'], function () {
+Route::group(['prefix' => 'peakzone-setting', 'middleware' => 'permission:peak-zone-settings-view'], function () {
 //     Route::get('/', [SettingController::class, 'peakZoneSettings'])->name('settings.peakZoneSettings');
-//     Route::post('/update', [SettingController::class, 'updatePeakZoneSettings'])->name('settings.updatePeakZoneSettings');
+    Route::post('/update', [SettingController::class, 'updatePeakZoneSettings'])->name('settings.updatePeakZoneSettings');
 
-// });
+});
 
 // transportRide Settings
 Route::group(['prefix' => 'transport-ride-settings', 'middleware' => 'permission:transport-ride-settings-view'], function () {
@@ -785,7 +802,26 @@ Route::group(['prefix' => 'referral-settings', 'middleware' => 'permission:refer
     Route::post('/toggle', [SettingController::class, 'updateReferralToggle']);
 
 });
+Route::group(['prefix' => 'driver-referral-settings', 'middleware' => 'permission:driver-referral-settings-view'], function () {
+    Route::get('/', [SettingController::class, 'DriverReferralSettings'])->name('settings.driverIndex');
+    Route::post('/update', [SettingController::class, 'updateDriverReferralSettings'])->name('settings.updateDriverRefrerralSettings');
+    Route::post('/toggle', [SettingController::class, 'updateDriverReferralToggle']);
 
+});
+//referral Dashboard
+Route::group(['prefix' => 'referral-dashboard','middleware' => 'permission:referral-dashboard-view'], function() {
+Route::get('/', [SettingController::class, 'referralDashboard'])->name('settings.referralDashboard');
+Route::get('/fetch', [SettingController::class, 'referralDashboardData'])->name('settings.referralDashboardData');
+});
+//referral Translation
+
+Route::group(['prefix' =>  'referral-translation','middleware' => 'permission:referral-transaltion-view'],function () {
+    Route::get('/', [SettingController::class, 'referralTranslation']) ->name('referral.translation');
+    Route::post('/update', [SettingController::class, 'updateReferralTranslation'])->name('referral.translation.update');
+    
+    Route::get('referral-condition', [SettingController::class, 'referralCondition']);
+    Route::get('driver-referral-condition', [SettingController::class, 'driverReferralCondition']);
+});
 
 //  trip ride  request
 Route::group(['prefix' => 'rides-request'], function () {
@@ -1082,6 +1118,19 @@ Route::group(['prefix' => 'landing-contact', 'middleware' => 'permission:landing
 });
 
 
+
+Route::group(['prefix' => 'owner'], function () {
+    Route::middleware(['permission:owner-booking'])->get('bookride', [OwnerDispatcherController::class, 'bookrides'])->name('ownerDispatcher.bookrides');
+    
+    Route::middleware('auth:sanctum')->post('request/eta',[EtaController::class,'eta']);
+    Route::post('request/list_packages',[EtaController::class,'listPackages']);
+    Route::post('serviceVerify', [EtaController::class,'serviceVerify']);
+    Route::get('fetch-user-detail',[OwnerDispatcherController::class,'fetchUserIfExists']);    
+    Route::post('/create-request',[OwnerDispatcherController::class,'createRequests']);
+
+});
+
+
 //paymentGateways
 //paypall
     // paypal?amount=100&payment_for=wallet&currency=USD&user_id=2&payment_for=wallet&request_id
@@ -1095,6 +1144,13 @@ Route::group(['prefix' => 'landing-contact', 'middleware' => 'permission:landing
     Route::post('stripe-checkout',  [StripeController::class, 'stripeCheckout'])->name('checkout.process');
     Route::get('stripe-checkout-success', [StripeController::class, 'stripeCheckoutSuccess'])->name('checkout.success');
     Route::get('stripe-checkout-error', [StripeController::class, 'stripeCheckoutError'])->name('checkout.failure');
+
+// Airtel
+    // Route::get('airtel', [AirtelController::class, 'airtel'])->name('airtel');
+    // Route::post('airtel-checkout', [AirtelController::class, 'airtelCheckout'])->name('airtel.checkout.process');
+    // Route::get('airtel-checkout-success', [AirtelController::class, 'airtelCheckoutSuccess'])->name('airtel.checkout.success'); // reuse existing success
+    // Route::get('airtel-checkout-error', [AirtelController::class, 'airtelCheckoutError'])->name('airtel.checkout.failure');
+
 //fluterwave
     // flutterwave?amount=100&payment_for=wallet&currency=USD&user_id=2&payment_for=wallet&request_id
     Route::get('flutterwave', [FlutterwaveController::class, 'index'])->name('flutterwave');
@@ -1176,6 +1232,11 @@ Route::group(['prefix' => 'landing-contact', 'middleware' => 'permission:landing
     Route::post('paymongo-checkout',  [PaymongoController::class, 'paymongoCheckout'])->name('paymongo.checkout.process');
     Route::get('paymongo-checkout-success', [PaymongoController::class, 'paymongoCheckoutSuccess'])->name('paymongo.checkout.success');
 
+    // Fedapay
+    Route::get('fedapay', [FedaPayController::class, 'fedapay'])->name('fedapay');
+    Route::post('fedapay-checkout',  [FedaPayController::class, 'fedapayCheckout'])->name('fedapay.checkout.process');
+    Route::get('fedapay-checkout-success', [FedaPayController::class, 'fedapayCheckoutSuccess'])->name('fedapay.checkout.success');
+
     Route::view("success",'success');
     Route::view("failure",'failure')->name('failure');
     Route::view("pending",'pending');
@@ -1184,6 +1245,13 @@ Route::group(['prefix' => 'landing-contact', 'middleware' => 'permission:landing
     // update-profile
     Route::post('/update-profile',  [UserController::class,'updateProfile']);
     Route::post('/update-password',  [UserController::class,'updatePassword']);
+
+    //dispatcher addons
+Route::group(['prefix' => 'dispatcher-addons', 'middleware' => 'permission:dispatcher_addons'], function () {
+    Route::get('/', [DispatcherAddonsController::class, 'index'])->name('dispatcherAddons.index');
+    Route::post('/verfication-submit', [DispatcherAddonsController::class, 'verification_submit'])->name('dispatcherAddons.verfication-submit');
+    Route::post('/dipathcer-files', [DispatcherAddonsController::class, 'dispatcher_files_uploads'])->name('dispatcherAddons.dispatcher_files_uploads');
+});
 
 
     Route::middleware('guest')->get('/mi-admin',  [LoginController::class,'adminLogin'])->name('login.admin');

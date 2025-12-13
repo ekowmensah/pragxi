@@ -51,7 +51,7 @@ class Driver extends Model
         'vehicle_year','transport_type','custom_make','custom_model','my_route_lat',
         'my_route_lng','my_route_address','is_subscribed','is_on_commission','subscription_detail_id',
         'enable_my_route_booking','route_coordinates',
-        'price_per_distance','driver_level_up_id'
+        'price_per_distance','driver_level_up_id','occupied_seats',
         ];
     /**
     * The accessors to append to the model's array form.
@@ -388,7 +388,9 @@ class Driver extends Model
 
     public function getMobileAttribute($value) {
         if(env('APP_FOR') == 'demo'){
-            return 9999999999;
+            $mobile_number= substr($value,0,5) . '' . "*****";
+            return $mobile_number;
+            // return 9999999999;
         }else{
             return $value;
         }
@@ -402,8 +404,19 @@ class Driver extends Model
         }
     }
 
+    protected function getMaskedMobileNumberAttribute() {
+        return $this->user ? $this->user->masked_mobile_number: $this->attributes['mobile'];
+    }
+    protected function getMaskedEmailAttribute() {
+        return $this->attributes['email'];
+    }
     public function preference()
     {
         return $this->hasMany(DriverPreference::class, 'driver_id', 'id');
     }
+
+    public function referralRecord()
+{
+    return $this->hasOne(Referral::class, 'referred_user_id');
+}
 }

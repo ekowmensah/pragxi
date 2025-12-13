@@ -34,6 +34,10 @@ class AccountController extends ApiController
     {
 
         $user = auth()->user();
+        if(!$user->refferal_code){
+            $user->update(['refferal_code'=>str_random(6)]);
+            $user->fresh();
+        }
 
         if (auth()->user()->hasRole(Role::DRIVER)) {
 
@@ -46,20 +50,9 @@ class AccountController extends ApiController
                 $includes [] = 'level';
             }
 
-            // $request =  $driver_details->requestDetail()->where(function($query){
-            //     $query->where('is_cancelled', false)->where('driver_rated', false)
-            //         ->where(function($subQuery){
-            //             $subQuery->where('is_driver_started', true)
-            //                     ->orwhere(function($deliveryQuery){
-            //                         $deliveryQuery->where('transport_type','delivery')->where('is_driver_arrived',true);
-            //                     });
-            //         });
-            // })->first();
-
-            // if(!$request) {
-            // $driver_details->update(['approve' => false]);
-                
-            // }
+            if($driver_details->owner_id && !$driver_details->transport_type){
+                $driver_details->update(['transport_type'=>Owner::find($driver->owner_id)->transport_type]);
+            }
 
 
             $user = fractal($driver_details, new DriverProfileTransformer)->parseIncludes($includes);

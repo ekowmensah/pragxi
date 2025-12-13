@@ -63,7 +63,7 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
     Route::get('user/permissions',[PermissionController::class, 'userPermissions']);
 
     Route::namespace('Admin')->group(function () {
-    Route::group(['prefix' => 'subscription', 'middleware' => 'permission:manage-subscription'], function(){
+        Route::group(['prefix' => 'subscription', 'middleware' => 'permission:manage-subscription'], function(){
             Route::get('/', 'SubscriptionController@index');
             Route::middleware('remove_empty_query')->get('/list', 'SubscriptionController@fetch');
             Route::middleware(['permission:add-subscription'])->get('/create', 'SubscriptionController@create');
@@ -71,6 +71,8 @@ Route::middleware('auth:sanctum', config('jetstream.auth_session'),)->group(func
             Route::post('/store', 'SubscriptionController@store');
             Route::post('/update/{plan}', 'SubscriptionController@update');
             Route::post('/update-status/{plan}', 'SubscriptionController@toggleStatus');
+            Route::middleware('remove_empty_query')->get('/driver-plan-list/{driver}', 'SubscriptionController@driverSubscriptionList');
+            Route::post('/driver-plan-expire/{driver}', 'SubscriptionController@expireSubsctiption');
             Route::middleware(['permission:delete-subscription'])->delete('/delete/{plan}', 'SubscriptionController@delete');
         });
 

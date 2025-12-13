@@ -22,6 +22,7 @@ use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use App\Transformers\Driver\DriverProfileTransformer;
 use App\Transformers\Owner\OwnerProfileTransformer;
+use App\Models\Country;
 
 /**
  * @group Profile-Management
@@ -71,14 +72,20 @@ class ProfileController extends ApiController
      */
     public function updateProfile(UpdateProfileRequest $request)
     {
-        Log::info("profile",$request->all());
-        $data = $request->only(['name', 'email', 'last_name','mobile','gender']);
+        Log::info(["profile",$request->all()]);
+        $data = $request->only(['name', 'email', 'last_name','mobile','gender',]);
 
 
 
         if($request->has('fcm_token'))
         {
             $data['fcm_token'] = $request->fcm_token;
+        }
+        if($request->has('country')){
+            $country = Country::where('code',$request->country)->first();
+            if($country){
+                $data['country'] = $country->id;
+            }
         }
 
         if ($uploadedFile = $this->getValidatedUpload('profile_picture', $request)) {
@@ -126,6 +133,13 @@ class ProfileController extends ApiController
         $owner = $user->owner()->exists(); // Determine if the user is an owner
         $mobile = $request->mobile;
         $email = $request->email;
+        
+        if($request->has('country')){
+            $country = Country::where('code',$request->country)->first();
+            if($country){
+                $user_params['country'] = $country->id;
+            }
+        }
     
         // Owner and Driver-specific logic
         if (!$owner) {
@@ -157,7 +171,7 @@ class ProfileController extends ApiController
         }
     
         $driver_params = array_filter(
-            $request->only(['car_make', 'car_model', 'car_color', 'car_number', 'name', 'email', 'vehicle_year', 'custom_make', 'custom_model','transport_type']),
+            $request->only(['car_make', 'car_model', 'car_color', 'car_number', 'name', 'email', 'vehicle_year', 'custom_make', 'custom_model','transport_type','mobile']),
             function ($value) {
                 return !is_null($value); // Keep only non-null values
             }

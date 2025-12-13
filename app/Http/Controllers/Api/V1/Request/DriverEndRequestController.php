@@ -50,6 +50,7 @@ use App\Jobs\ValidateAndUpdateIncentivesJob;
 use App\Jobs\ValidateAndUpdateDriverLoyaltyJob;
 use App\Http\Controllers\Api\V1\Payment\Stripe\StripeController;
 use App\Helpers\Payment\PaymentReferenceHelper;
+use App\Helpers\Referral\ReferralHelper;
 
 /**
  * @group Driver-trips-apis
@@ -116,7 +117,11 @@ class DriverEndRequestController extends StripeController
         // Update Droped place details
         $request_detail->requestPlace->update($request_place_params);
         // Update Driver state as Available
-        $request_detail->driverDetail->update(['available'=>true]);
+        $occupied_seats = 0;
+        if($request_detail->shared_ride){
+            $occupied_seats = ($request_detail->driverDetail->occupied_seats - $request_detail->seats_taken) ?? 0;
+        }
+        $request_detail->driverDetail->update(['available'=>true,'occupied_seats'=>$occupied_seats]);
 
          // Get currency code of Request
         $service_location = $request_detail->zoneType->zone->serviceLocation;
@@ -157,6 +162,10 @@ class DriverEndRequestController extends StripeController
 
         }
         $request_detail->update($request_params);
+
+        // ReferralHelper::checkAndApplyReferral($request->user);
+
+        ReferralHelper::checkAndApplyReferral($request_detail->userDetail);
 
         // Calulate Waiting Time
         $before_trip_start_waiting_time = $request->input('before_trip_start_waiting_time');
@@ -229,6 +238,10 @@ class DriverEndRequestController extends StripeController
         }
         // Store Bill detail
         $bill = $request_detail->requestBill()->create($calculated_bill);
+
+        if ($request_detail->promo_id) {
+            $promo_available_balance = $this->validatePromoAvailableBalance($request_detail->promo_id,$bill);
+        }
 
 
         if($request_detail->transport_type=='delivery' && $request_detail->payment_opt==1){
@@ -346,7 +359,9 @@ class DriverEndRequestController extends StripeController
             }
 
         }
-
+        // ReferralHelper::checkAndApplyReferral($request_detail->userDetail);
+        // // ReferralHelper::checkAndApplyDriverReferral($driver_detail);
+        // ReferralHelper::checkAndApplyDriverReferral($request_detail->driverDetail->user);
         
         // Send push notification to the user
         $request_result = fractal($request_detail, new TripRequestTransformer)->parseIncludes(['requestBill','userDetail','driverDetail']);
@@ -410,6 +425,8 @@ class DriverEndRequestController extends StripeController
         
         $driver = $request_detail->driverDetail;
 
+        // ReferralHelper::checkAndApplyDriverReferral($request_detail->driverDetail);
+
 
         if($driver && $driver->email){
 
@@ -425,6 +442,16 @@ class DriverEndRequestController extends StripeController
             dispatch(new SendDriverInvoiceMailNotification($driver, $data, $logo, $invoice));
 
         }
+
+            // ✅ Referral checks moved to end
+    if ($request_detail->userDetail) {
+        ReferralHelper::checkAndApplyReferral($request_detail->userDetail);
+    }
+    // ReferralHelper::checkAndApplyReferral($request_detail->driverDetail->user);
+
+    if ($request_detail->driverDetail && $request_detail->driverDetail->user) {
+        ReferralHelper::checkAndApplyDriverReferral($request_detail->driverDetail->user);
+    }
 
         end:
         
@@ -473,6 +500,36 @@ class DriverEndRequestController extends StripeController
         else{
             return null;
         }
+
+    }
+
+    /**
+    * Validate & Apply Promo code
+    * @return \Illuminate\Http\JsonResponse
+    *
+    */
+    public function validatePromoAvailableBalance($promo_code_id,$bill)
+    {
+        $promo = Promo::where('id', $promo_code_id)->where('active',true)->first();
+
+        if(!$promo){
+            return null;
+        }            
+            
+        if($promo->available_balance == 0){
+            $total_amount = $promo->cummulative_maximum_discount_amount - $bill->promo_discount;     
+        }  
+        else{
+            $total_amount = $promo->available_balance - $bill->promo_discount;
+        }
+
+        $new_balance = max(0, $total_amount);
+
+        // Update balance and deactivate if exhausted
+        $promo->update([
+            'available_balance' => $new_balance,
+            'active' => $new_balance > 0
+        ]);
 
     }
 

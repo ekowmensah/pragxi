@@ -26,6 +26,7 @@ use App\Helpers\Rides\FetchDriversFromFirebaseHelpers;
 use App\Transformers\User\EtaTransformer;
 use App\Helpers\Rides\StoreEtaDetailForRideHelper;
 use App\Jobs\ValidateAndGeneratePeakZone;
+use App\Http\Controllers\Api\V1\Payment\Stripe\StripeController;
 
 
 
@@ -34,7 +35,7 @@ use App\Jobs\ValidateAndGeneratePeakZone;
  *
  * APIs for User-trips apis
  */
-class DeliveryCreateRequestController extends BaseController
+class DeliveryCreateRequestController extends StripeController
 {
     use FetchDriversFromFirebaseHelpers,StoreEtaDetailForRideHelper;
 
@@ -176,15 +177,13 @@ class DeliveryCreateRequestController extends BaseController
             'total_time'=>$eta_result->data->time,
             'total_distance'=>$eta_result->data->distance,
             'is_surge_applied'=>$eta_result->data->is_surge_applied,
+            'is_trip_meter'=>$eta_result->data->fixed_fare,
         ];
 
 
         if($request->has('card_token')){
 
-            $request_params['card_token'] = $request->card_token;
-
-            $request_params['is_paid'] = 1;
-            
+            $request_params['card_token'] = $request->card_token;            
 
         }
 
@@ -251,16 +250,19 @@ class DeliveryCreateRequestController extends BaseController
         // try {
 
 
-        // Make paid true if the payment method is wallet & paid_at sender & take money from wallet
 
-        if($request->payment_opt==2){
-
-            $request_params['is_paid'] = 1;
-
+        if($request->has('card_token') && !$request->is_bid_ride && get_payment_settings('enable_stripe_authorization') == '1'){
+            $preAuthorize = $this->authorizeAmount($request->request_eta_amount,$currency_code,$request->card_token);
+            if($preAuthorize){
+                $request_params['payment_intent_id']=$preAuthorize->id;
+                $request_detail = $this->request->create($request_params);
+            }else{
+                $this->throwCustomException('Insufficient Balance Amount');
+            }
+        }else{
+            $request_detail = $this->request->create($request_params);
         }
 
-
-        $request_detail = $this->request->create($request_params);
 
         // To Store Request stops along with poc details
         if ($request->has('stops')) {
@@ -403,6 +405,7 @@ class DeliveryCreateRequestController extends BaseController
             'total_distance'=>$eta_result->data->distance,
             'is_surge_applied'=>$eta_result->data->is_surge_applied,
             'timezone'=>$service_location->timezone,
+            'is_trip_meter'=>$eta_result->data->fixed_fare,
 
         ];
 
@@ -465,7 +468,18 @@ class DeliveryCreateRequestController extends BaseController
         // store request details to db
         DB::beginTransaction();
         try {
-            $request_detail = $this->request->create($request_params);
+            if($request->has('card_token') && !$request->is_bid_ride && get_payment_settings('enable_stripe_authorization') == '1'){
+                $preAuthorize = $this->authorizeAmount($request->request_eta_amount,$currency_code,$request->card_token);
+                if($preAuthorize){
+                    $request_params['payment_intent_id']=$preAuthorize->id;
+                    $request_detail = $this->request->create($request_params);
+                }else{
+                    $this->throwCustomException('Insufficient Balance Amount');
+                }
+            }else{
+                $request_detail = $this->request->create($request_params);
+            }
+
             
             // To Store Request stops along with poc details
         if ($request->has('stops')) {
@@ -519,6 +533,8 @@ class DeliveryCreateRequestController extends BaseController
             return $this->respondBadRequest('Unknown error occurred. Please try again later or contact us if it continues.');
         }
         DB::commit();
+
+        $this->database->getReference('requests/'.$request_detail->id)->update(['request_id'=>$request_detail->id,'request_number'=>$request_detail->request_number,'service_location_id'=>$service_location->id,'user_id'=>$request_detail->user_id,'pick_address'=>$request->pick_address,'drop_address'=>$request->drop_address,'active'=>1,'date'=>$request_detail->converted_trip_start_time,'updated_at'=> Database::SERVER_TIMESTAMP]);
 
         if(get_settings('enable_peak_zone_feature') == 1){
             dispatch(new ValidateAndGeneratePeakZone($request->pick_lat,$request->pick_lng,$zone_type_detail->zone_id,$timezone));

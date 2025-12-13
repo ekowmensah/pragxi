@@ -288,13 +288,25 @@ public function mobileOtp(Request $request)
             'gwid' => $gwid,
         ]);
 
-        $result = json_decode($response->body);
+        $result = json_decode($response->body(),true);
 
 
-        Log::info('PayMongo API Response', [
+        if (isset($result['ErrorCode'])) {
+            // log the error for debugging
+            \Log::error('SMS API Error', $result);
+
+            return response()->json([
+                'success' => false,
+                'message' => $result['ErrorMessage'] ?? 'Unknown error',
+                'error_code' => $result['ErrorCode'] ?? null,
+            ], 400); // or 422 depending on your case
+        }
+
+
+        Log::info('India hub API Response', [
             'status'  => $response->getStatusCode(),
             'headers' => $response->getHeaders(),
-            'body'    => $responseBody,
+            'body'    => $result,
         ]);
         return $this->respondSuccess();
      } 
@@ -387,6 +399,68 @@ public function mobileOtp(Request $request)
 
 
     } 
+
+//kudi sms 
+    public function enable_kudi_sms_api_key($mobile,$otp,$country_code)
+    {
+
+
+        $msg = "Dear User, your wait is finally over! Your account OTP is $otp.";
+
+        $kudiApiKey = get_sms_settings('kudi_sms_api_key');
+        $kudiSenderId = get_sms_settings('kudi_sms_sender_id');
+
+
+        //  $kudiApiKey = 'HQwOrLRlB2C7YKNqgUTxaD9i3WzFbo0t6jyJ4vsP8mVk5ZMGecdXAh1fSunEpI';
+        // $kudiSenderId = 'Rovv Africa';
+
+        $url = "https://my.kudisms.net/api/corporate";
+
+        $postData = [
+            'token' => $kudiApiKey,
+            'senderID' => $kudiSenderId,
+            'Body' => $msg,
+            'recipients'  => $country_code.$mobile,      // Single recipient (your phone)
+            'message'    => "Your OTP is $otp", // Text containing the OTP
+            'otp'        => $otp,
+        ];
+
+
+        $curl = curl_init();
+
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => $url,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => json_encode($postData),
+        ));
+
+        $response = curl_exec($curl); 
+
+        $err = curl_error($curl);
+
+        // Close the cURL session
+        curl_close($curl);
+        $status = json_decode($response);
+
+        // Return the response or the error
+        if ($status->status == 'error') {
+            return response()->json(["error" => $status]);
+        } else {
+           return $this->respondSuccess();
+        }
+        
+
+
+
+
+    }
+
 //smsala
     public function enable_sms_ala($mobile,$otp,$country_code)
     {

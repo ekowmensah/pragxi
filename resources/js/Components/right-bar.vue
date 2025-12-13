@@ -559,6 +559,13 @@ export default {
 
 </script>
 
+<script setup>
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
+// const appFor = page.props.app_for
+</script>
+
 <template>
   <div>
     <div id="preloader">
@@ -1364,6 +1371,12 @@ export default {
           <span class="switch-label ltr">LTR</span>
           <span class="switch-label rtl">RTL</span>
         </label>
+      </div>
+    </div> -->
+
+    <!-- <div class="customizer-setting toggle-setting" v-if="appFor === 'demo'">
+      <div class="" style="margin-right: -20px;">    
+        <a type="button" href="https://codecanyon.net/item/restart-perfect-taxi-solution-with-parcel-delivery/55733584" target="_blank" class="btn btn-danger btn-label waves-effect waves-light"><i class="ri-shopping-cart-fill label-icon align-middle fs-16 me-2"></i> Buy On Envato</a>
       </div>
     </div> -->
 

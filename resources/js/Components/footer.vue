@@ -17,7 +17,7 @@
                 <BCol col sm="4">
                     <div class="text-sm-end d-none d-sm-block">
                         <!-- {{$t("design_and_develop_by_misoftwares")}} -->
-                        App version <span class="badge bg-success-subtle text-success fs-12">1.11</span>
+                        App version <span class="badge bg-success-subtle text-success fs-12">2.0</span>
                     </div>
                 </BCol>
             </BRow>

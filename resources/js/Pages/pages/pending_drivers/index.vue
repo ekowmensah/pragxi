@@ -94,6 +94,10 @@ export default {
         const successMessage = ref(props.successMessage || '');
         const alertMessage = ref(props.alertMessage || '');
 
+
+        const editPassData = async (result) =>  {
+            router.get(`/approved-drivers/password/edit/${result.id}`); 
+        };
         const fetchSearch = async (value) => {
             searchTerm.value = value;
             fetchDatas();
@@ -104,19 +108,6 @@ export default {
         };
 
 
-        const mobileFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.mobile_number;
-        }
-
-        const emailFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.email;
-        }
 
         const rightOffcanvas = ref(false);
         const filterData = () => {
@@ -253,7 +244,6 @@ export default {
             paginator,
             modalFilter,
             clearFilter,
-            mobileFromUser,
             fetchDatas,
             filter,
             types,
@@ -264,9 +254,9 @@ export default {
             viewProfile,
             rightOffcanvas,
             approveDocument,
+            editPassData,
             changeEntriesPerPage,
             paginatorOption,
-            emailFromUser,
             selectedLocation
         };
     },
@@ -359,7 +349,7 @@ export default {
                                         <a @click.prevent="viewProfile(result)">{{ result.name }}</a>
                                     </td> 
                                         <td> {{ result.service_location_name }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.mobile_number }}</td>
                                         <td class="text-wrap">
                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }} - {{ result.vehicle_type_name }}</span>
                                             <span v-else-if="result.transport_type === 'delivery'">{{ $t('delivery') }} - {{ result.vehicle_type_name }}</span>
@@ -406,6 +396,9 @@ export default {
                                                     </a>
                                                     <a class="dropdown-item" href="#" @click.prevent="editData(result)" v-if="permissions.includes('edit-driver')">
                                                         <i class='bx bxs-edit-alt bx-xs text-muted me-2'></i>{{$t("edit")}}
+                                                    </a>
+                                                    <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver') && app_for !== 'demo'">
+                                                        <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("update_password")}}
                                                     </a>
                                                     <a class="dropdown-item" href="#" @click.prevent="viewProfile(result)" v-if="permissions.includes('view-driver-profile')">
                                                         <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("view_profile")}}
@@ -460,7 +453,7 @@ export default {
                                                 <a class="dropdown-item" href="#" @click.prevent="editData(result)" v-if="permissions.includes('edit-driver')">
                                                     <i class='bx bxs-edit-alt bx-xs text-muted me-2'></i>{{$t("edit")}}
                                                 </a>
-                                                <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver')">
+                                                <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-driver') && app_for !== 'demo'">
                                                     <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("update_password")}}
                                                 </a>
                                                 <a class="dropdown-item" href="#" @click.prevent="viewProfile(result)" v-if="permissions.includes('view-driver-profile')">
@@ -515,11 +508,11 @@ export default {
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-phone fs-24"></i></td>
-                                        <td>{{ mobileFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.mobile_number ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-car fs-24"></i></td>

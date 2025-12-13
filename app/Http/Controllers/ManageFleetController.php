@@ -82,14 +82,14 @@ class ManageFleetController extends BaseController
     }
     public function create()
     {
-        $owners = Owner::where('approve', true)->get();
-    
         if (auth()->user()->hasRole('owner')) {
-            // Retrieve the specific owner associated with the authenticated user
             $owners = auth()->user()->owner()->get();
+            $types = VehicleType::active()->where('is_taxi',auth()->user()->owner->transport_type)->get();
+        }else{
+            $types = VehicleType::active()->get();
+            $owners = Owner::where('approve', true)->get();
         }
     
-        $types = VehicleType::active()->get();
         return Inertia::render('pages/manage_fleet/create', [
             'owners' => $owners,
             'types' => $types
@@ -119,16 +119,19 @@ class ManageFleetController extends BaseController
             'results' => 'Fleet Created Successfully',
         ],201);
     }
-    public function edit(Fleet $fleet) {
-        $types = VehicleType::active()->get();
-        $owners = Owner::where('approve', true)->get();
-        $owner = User::find($fleet->owner_id); // Fetch the owner from the users table
-    
+    public function edit(Fleet $fleet) {    
+        if (auth()->user()->hasRole('owner')) {
+            $owners = auth()->user()->owner()->get();
+            $types = VehicleType::active()->where('is_taxi',auth()->user()->owner->transport_type)->get();
+        }else{
+            $types = VehicleType::active()->get();
+            $owners = Owner::where('approve', true)->get();
+        }
+        
         return Inertia::render('pages/manage_fleet/create', [
             'owners' => $owners,
             'types' => $types,
             'fleet' => $fleet,
-            'selectedOwner' => $owner // Pass the owner to the front end
         ]);
     }
     
@@ -391,13 +394,14 @@ class ManageFleetController extends BaseController
             ->whereIn('document_status', [1])
             ->count();
 
-            if($neededDoc != $uploadedDoc){
+            if($neededDoc != $uploadedDoc || $neededDoc = 0){
                 return response()->json([
                     'status' => 'failure',
                     'message' => 'Driver document Disapproved.',
                     'data' =>'uploaddocument'
-                ]);            
-            } 
+                ]);
+            }
+
             
             $fleets->update([
                 'approve'=>1,

@@ -151,7 +151,7 @@ export default {
                         <span class="text-danger">*</span>
                       </label>
                       
-                      <ImageUpload  :imageType="'banner'" :flexStyle="'0 0 calc(50% - 20px)'" :aspectRatio="'5 / 1'"   :initialImageUrl="form.image"  
+                      <ImageUpload  :imageType="'banner'" :flexStyle="'0 0 min(500px ,100%)'" :aspectRatio="'5 / 1'"   :initialImageUrl="form.image"  
                         @image-selected="(file) => handleImageSelected(file, 'image')" @image-removed="() => handleImageRemoved('image')">
                       </ImageUpload>
                       <span v-for="(error, index) in errors.image" :key="index" class="text-danger">{{ error }}</span>

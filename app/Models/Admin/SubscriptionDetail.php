@@ -29,6 +29,9 @@ class SubscriptionDetail extends Model
         'subscription_id','driver_id','transaction_id','amount','payment_opt','subscription_type','expired_at','active','amount',
     ];
 
+    protected $appends = [
+        'converted_created_at','converted_expired_at','name',
+    ];
     /**
      * The relationships that can be loaded with query string filtering includes.
      *
@@ -73,4 +76,7 @@ class SubscriptionDetail extends Model
         return Carbon::parse($this->expired_at)->setTimezone($timezone)->format('jS M');
     }
 
+    public function getNameAttribute() {
+        return $this->subscription()->exists() ? $this->subscription->name : null;
+    }
 }

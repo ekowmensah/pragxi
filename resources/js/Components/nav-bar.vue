@@ -10,6 +10,10 @@ import store from '/resources/js/state/store.js';
 import axios from 'axios';
 import { formatDistanceToNowStrict } from 'date-fns'; // Importing the correct function from date-fns
 import Swal from "sweetalert2";
+import { usePage } from '@inertiajs/vue3'
+
+const page = usePage()
+const appFor = page.props.app_for
 
 // State and shared methods from composable
 const selectedLanguageCode = ref(i18n.global.locale);
@@ -164,7 +168,9 @@ export default {
       flag: null,
       value: null,
       myVar: 1, 
-      profilePhotoUrl: this.$page.props.auth.user.profile_picture,       
+      profilePhotoUrl: this.$page.props.auth.user.profile_picture,
+      appFor : this.$page.props.app_for,
+
     };
   },
   components: {
@@ -269,6 +275,7 @@ export default {
     },
   },
   mounted() {
+    
     this.savedToggleTheme();
     this.flag = this.$i18n.locale;
     document.addEventListener("scroll", function () {
@@ -285,6 +292,7 @@ export default {
   },
 };
 </script>
+
 
 
 
@@ -325,9 +333,14 @@ export default {
                 </div>
                 
                 <div class="d-flex align-items-center">  
-                    <div class="p-0 me-0 me-lg-4">
+                    <div class="p-0 me-0 me-lg-4" v-if="appFor === 'demo'">
                       <div class="col-12 col-lg-12">
                          <div class="mb-2">
+                          <div class="" style="margin-right: -20px;" v-if="appFor == 'demo'">    
+                            <a type="button" href="https://codecanyon.net/item/restart-perfect-taxi-solution-with-parcel-delivery/55733584" target="_blank" class="btn btn-danger btn-label waves-effect waves-light">
+                              <i class="ri-shopping-cart-fill label-icon align-middle me-2"></i> Buy On Envato
+                            </a>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -339,7 +352,7 @@ export default {
                                     <li class="nav-item dropdown" v-if="permissions.includes('access-home')">
                                         <Link class="nav-link nav-menu" href="/dashboard" id="dropdownMenuButton" role="button"  aria-expanded="false"
                                             :class="{ 'active': ['/dashboard', '/promo-code','/set-prices', '/drivers-levelup','/incentives',
-                                            '/rental-package-types','/dispatch/delivery-package-ride','/dispatch/delivery-ride','/airport',
+                                            '/rental-package-types','/dispatch/delivery-package-ride','/dispatch/delivery-ride','/airport','/farefix',
                                             '/goods-type','/dispatch/delivery-ride','/service-locations','/zones' ,'/vehicle_type','/map/heat_map',
                                             '/map/gods_eye','/user-complaint/general-complaint','/user-complaint/request-complaint','/general-complaint/general-complaint',
                                             '/owner-complaint/request-complaint','/owner-complaint/general-complaint','/dispatch/taxi-package-ride',
@@ -350,7 +363,7 @@ export default {
                                             <i class=" ri-home-4-line"></i>
                                             <span class="ms-2 dropdown-toggle">{{ $t("home") }}</span>
                                         </Link> 
-                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton" v-if="permissions.includes('service-location')">
+                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                             <!-- <li class="dropdown-submenu mb-2" >
                                                 <Link class="nav-link" href="/dispatch"
                                                     :class="{ 'active': $page.url.startsWith('/dispatch') }">
@@ -379,8 +392,8 @@ export default {
                                                 '/users', '/users/deleted-user', '/report/user-report', '/negative-balance-drivers', '/withdrawal-request-drivers',
                                                 '/delete-request-drivers', '/driver-needed-documents', '/report/driver-report','profile-edit',
                                                 '/pending-drivers', '/approved-drivers','/owner-needed-documents','/driver-bank-info','/report/fleet-report'
-                                                ,'/fleet-drivers','/referral-settings','/subscription','/drivers-rating','/manage-fleet',
-                                                '/fleet-needed-documents','/owner-dashboard','/withdrawal-request-owners','/category','/title','/support-tickets','/user-import','/driver-import'].some(path => $page.url.startsWith(path)) }"
+                                                ,'/fleet-drivers','/referral-settings','/driver-referral-settings','/referral-dashboard','/referral-translation','/agents','/agent-commission','/subscription','/drivers-rating','/manage-fleet',
+                                                '/fleet-needed-documents','/owner-dashboard','/withdrawal-request-owners','/category','/title','/support-tickets','/user-import','/driver-import','/owner/bookride'].some(path => $page.url.startsWith(path)) }"
                                                 @click="('/approved-drivers')">
                                                     
                                             <i class=" ri-user-3-line"></i>
@@ -676,7 +689,7 @@ export default {
 </template>
 
 
-<style>
+<style scoped>
 .btn-check:checked + .btn, :not(.btn-check) + .btn:active, .btn:first-child:active, .btn.active, .btn.show{
   background-color: var(--btn-active-border-color) !important;
 }

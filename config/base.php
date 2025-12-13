@@ -294,7 +294,10 @@ return [
         ],      
         'admin' => [
             'profile_picture' => '/assets/images/default-profile-picture.png',
-        ],   
+        ], 
+         'agent' => [
+            'profile_picture' => '/assets/images/default-profile-picture.png',
+        ],  
 
     ],
 

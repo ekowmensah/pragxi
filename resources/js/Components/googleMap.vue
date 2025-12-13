@@ -182,6 +182,7 @@ export default {
             }else{
                 pickOption.value = null;
             }
+            console.log("drop_location.value",drop_location.value);
 
             if(drop_location.value) {
 

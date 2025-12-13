@@ -133,13 +133,13 @@ class UserWebBookingController extends Controller
         $normal_taxi = MobileAppSetting::active()->where('service_type','normal')->Where('transport_type','taxi')->exists();
         $normal_delivery = MobileAppSetting::active()->where('service_type','normal')->Where('transport_type','delivery')->exists();
         if($normal_taxi && !$normal_delivery){
-            $transport_type_regular[] = 'Taxi';
+            $transport_type_regular[] = 'taxi';
         }
         elseif(!$normal_taxi && $normal_delivery){
-            $transport_type_regular[] = 'Delivery';
+            $transport_type_regular[] = 'delivery';
         }
         elseif($normal_taxi && $normal_delivery){
-            $transport_type_regular = ['Taxi', 'Delivery'];
+            $transport_type_regular = ['taxi', 'delivery'];
         }
         
         if(get_map_settings('map_type') == 'open_street_map') {

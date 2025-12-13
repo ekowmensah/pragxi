@@ -72,10 +72,10 @@ export default {
       // category_type: { required: true },
     };
 
-    if(props.admin && props.app_for == 'demo') {
-        form.mobile = "**********";
-        form.email = "**********";
-    }
+    // if(props.admin && props.app_for == 'demo') {
+    //     form.mobile = "**********";
+    //     form.email = "**********";
+    // }
     const validationRef = ref(null);
     const errors = ref({});
     const successMessage = ref(props.successMessage || '');

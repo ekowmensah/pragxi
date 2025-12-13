@@ -15,6 +15,7 @@ use App\Base\Filters\Admin\SubscriptionFilter;
 use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Models\Request\Request as RequestRequest;
 use DB;
+use App\Base\Filters\Admin\DriverFilter;
 
 class SubscriptionController extends Controller
 {
@@ -134,5 +135,25 @@ class SubscriptionController extends Controller
         $item = $plan;
 
         return view('admin.subscription.plan_details',compact('page','main_menu','sub_menu','item'));
+    }
+
+    public function driverSubscriptionList(Driver $driver,QueryFilterContract $queryFilter) {
+        $query = SubscriptionDetail::where('driver_id',$driver->id)->orderBy('created_at','DESC');
+
+        $results = $queryFilter->builder($query)->customFilter(new DriverFilter)->paginate();
+         
+        return response()->json([
+            'results' => $results->items(),
+            'paginator' => $results,
+        ]);
+    }
+
+    public function expireSubsctiption(Driver $driver) {
+
+        $driver->update(['is_subscribed' => false]);
+        
+        return response()->json([
+            'successMessage' => 'Expired Subscription Successfully',
+        ]);
     }
 }

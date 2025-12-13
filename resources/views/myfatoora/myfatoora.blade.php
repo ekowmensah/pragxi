@@ -65,7 +65,7 @@
                 <input type='hidden' name="plan_id" value="{{$plan_id}}">
 
                 @if(count($payment_methods) === 1)
-                    <input type="hidden" name="payment_method_id" value="{{ $payment_methods[0]['PaymentMethodId'] }}">
+                    <input type="hidden" name="payment_method_id" id="payment_method_id"  value="{{ $payment_methods[0]['PaymentMethodId'] }}">
                 @else
                     <select class="form-select mb-3" name="payment_method_id" id="payment_method_id" required>
                         <option disabled value="">Select Payment Method</option>

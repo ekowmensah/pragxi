@@ -81,6 +81,12 @@ export default {
       support_airport_fee: props.zoneType?.support_airport_fee == 1, 
       support_outstation: props.zoneType?.support_outstation == 1, 
       // minimum_trip_distane:props.zoneType ? props.zoneType.minimum_trip_distane ||  0 : "",
+
+      enable_shared_ride: props.zoneType ? props.zoneType.enable_shared_ride ||  0 : 0,
+      price_per_seat: props.zoneType ? props.zoneType.price_per_seat ||  0 : "",
+      shared_price_per_distance: props.zoneType ? props.zoneType.shared_price_per_distance ||  0 : 0,
+      shared_cancel_fee: props.zoneType ? props.zoneType.shared_cancel_fee ||  0 : 0,
+
       preference: null,
       preference_prices: props.preferencePrices || [],
 
@@ -168,6 +174,10 @@ const fetchVehicleTypes = async () => {
     // Reset vehicle type when transport type changes
     form.vehicle_type = "";
     fetchVehicleTypes(); // Fetch the vehicle types after resetting
+    if(newTransportType == 'delivery'){
+      form.enable_shared_ride= false;
+
+    }
   });
 
 
@@ -719,6 +729,54 @@ const fetchVehicleTypes = async () => {
                           </div>
                         </div>
                       </div>
+                    </div>
+                  </BCardFooter>
+                  <BCardFooter class="mt-5">
+                    <h5>{{$t("shared_ride")}}</h5>
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <div class="mt-3">
+                          <div class="form-check form-check-inline">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              id="enable_shared_ride"
+                              :checked="form.enable_shared_ride"
+                              @click="form.enable_shared_ride = !form.enable_shared_ride"
+                            />
+                            <label class="form-check-label" for="enable_shared_ride">{{$t("enable_shared_ride")}}</label>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6" v-if="form.enable_shared_ride">
+                        <div class="mb-3">
+                          <div class="d-flex align-items-center"><label for="price_per_seat" class="form-label mx-2">{{$t("price_per_seat")}} 
+                            <span class="text-danger">*</span>
+                          </label></div>
+                          <input type="number" step="any" class="form-control" :placeholder="$t('enter_price_per_seat')" id="price_per_seat" v-model.number="form.price_per_seat">
+                          <span v-for="(error, index) in errors.price_per_seat" :key="index" class="text-danger">{{ error }}</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-6" v-if="form.enable_shared_ride">
+                        <div class="mb-3">
+                          <div class="d-flex align-items-center"><label for="shared_price_per_distance" class="form-label mx-2">{{$t("shared_price_per_distance")}} 
+                            <span class="text-danger">*</span>
+                            <span v-if = "unit">({{ unit }})</span>
+                          </label></div>
+                          <input type="number" step="any" class="form-control" :placeholder="$t('enter_shared_price_per_distance')" id="shared_price_per_distance" v-model.number="form.shared_price_per_distance">
+                          <span v-for="(error, index) in errors.shared_price_per_distance" :key="index" class="text-danger">{{ error }}</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-6" v-if="form.enable_shared_ride">
+                        <div class="mb-3">
+                          <div class="d-flex align-items-center"><label for="shared_cancel_fee" class="form-label mx-2">{{$t("shared_cancel_fee")}} 
+                            <span class="text-danger">*</span>
+                          </label></div>
+                          <input type="number" step="any" class="form-control" :placeholder="$t('enter_shared_cancel_fee')" id="shared_cancel_fee" v-model.number="form.shared_cancel_fee">
+                          <span v-for="(error, index) in errors.shared_cancel_fee" :key="index" class="text-danger">{{ error }}</span>
+                        </div>
+                      </div>
+
                     </div>
                   </BCardFooter>
                   <div class="col-12 text-end">

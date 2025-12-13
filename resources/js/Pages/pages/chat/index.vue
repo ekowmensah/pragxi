@@ -2,7 +2,7 @@
 import simplebar from 'simplebar-vue';
 import { required, helpers } from "@vuelidate/validators";
 import useVuelidate from "@vuelidate/core";
-import { Head } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import Layout from "@/Layouts/main.vue";
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -170,7 +170,16 @@ export default {
       }
 
       await fetchMessages(conversationId); // Fetch messages for the selected conversation
+       if (window.innerWidth < 992) {
+        document.querySelector('.user-chat').classList.add('user-chat-show');
+    }
     };
+    const closeChat = () => {
+    const chatBox = document.querySelector('.user-chat');
+    if (chatBox) {
+        chatBox.classList.remove('user-chat-show');
+    }
+};
 
     const cancel = () => {
       const swalWithBootstrapButtons = Swal.mixin({
@@ -330,6 +339,23 @@ onMounted(async () => {
   } catch (error) {
     console.error(error);
   }
+
+    let lastTime = Date.now();
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            lastTime = Date.now();
+        } else {
+            const now = Date.now();
+            if (now - lastTime >= 300000) { // 5 minutes
+                if (router.page.url == '/chat') {
+                  console.log("cnkasn");
+                  router.get('/chat');  // reload chat
+              }
+            }
+        }
+    });
+
+
 });
 
 
@@ -353,6 +379,7 @@ onMounted(async () => {
       users,
       onSearch,
       createChat,
+      closeChat
     };
   },
 
@@ -516,7 +543,7 @@ onMounted(async () => {
               <BCol sm="4" cols="8">
                 <div class="d-flex align-items-center">
                   <div class="flex-shrink-0 d-block d-lg-none me-3">
-                    <BLink href="javascript: void(0);" class="user-chat-remove fs-18 p-1"><i
+                    <BLink href="javascript: void(0);" @click="closeChat"  class="user-chat-remove fs-18 p-1"><i
                         class="ri-arrow-left-s-line align-bottom"></i></BLink>
                   </div>
                   <div class="flex-grow-1 overflow-hidden" >

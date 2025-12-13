@@ -60,6 +60,7 @@
         var user = "{{ $user }}";
         var user_id = "{{ $user->id }}";
         var request_amount = "{{ $amount }}";
+        var plan_id = "{{ $plan_id }}";
 
 
 
@@ -74,7 +75,7 @@
             order_id: orderId,
             handler: function (response){
                 // console.log(response);
-                var redirectUrl = paymentSuccessUrl + "?payment_for=" + payment_for + "&user_id=" + user_id + "&request_id=" + request_id + "&amount=" + request_amount + "&order_id=" + orderId;
+                var redirectUrl = paymentSuccessUrl + "?payment_for=" + payment_for + "&user_id=" + user_id + "&request_id=" + request_id + "&amount=" + request_amount + "&order_id=" + orderId + "&plan_id=" + plan_id;
                 window.location.href = redirectUrl;
             },
             prefill: {

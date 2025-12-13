@@ -67,6 +67,7 @@ class DriverCancelRequestController extends StripeController
         // Validate the request which is authorised by current authenticated user
         $driver = auth()->user()->driver;
         // Update the availble status
+        $driver->occupied_seats = 0;
         $driver->available = true;
         $driver->save();
         $driver->fresh();

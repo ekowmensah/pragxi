@@ -25,12 +25,14 @@ class SetPriceController extends Controller
         $vehicleTypes = VehicleType::where('active', true)->get();
         $show_driver_level_feature = get_settings('show_driver_level_feature') == 1;
         $show_incentive_feature_for_driver = get_settings('show_incentive_feature_for_driver') == 1;
+        $enable_fixed_fare = get_settings('enable_fixed_fare') == 1;
     
         return Inertia::render('pages/set_prices/index', [
             'zones' => $zones,
             'vehicleTypes' => $vehicleTypes,
             'show_driver_level_feature'=>$show_driver_level_feature,
             'show_incentive_feature_for_driver'=>$show_incentive_feature_for_driver,
+            'enable_fixed_fare'=>$enable_fixed_fare,
         ]);
     }
     
@@ -38,7 +40,7 @@ class SetPriceController extends Controller
     public function list(Request $request, QueryFilterContract $queryFilter)
     {
         // dd("djbfshdf");
-        $query = ZoneType::orderBy('order_number','ASC');
+        $query = ZoneType::orderBy('order_number','ASC')->whereNull('drop_zone');
         // dd($query->transport_type);
     
         $results = $queryFilter->builder($query)->customFilter(new PriceFilter)->paginate();
@@ -130,6 +132,10 @@ class SetPriceController extends Controller
             'bill_status' => true,
             'support_airport_fee' => $request->support_airport_fee,
             'support_outstation' => $request->support_outstation,
+            'enable_shared_ride' => $request->enable_shared_ride,
+            'price_per_seat' => $request->price_per_seat,
+            'shared_price_per_distance' => $request->shared_price_per_distance,
+            'shared_cancel_fee' => $request->shared_cancel_fee,
             // 'minimum_trip_distane' => $request->minimum_trip_distane,
         ]);
 // dd($zoneType);
@@ -176,7 +182,7 @@ class SetPriceController extends Controller
         $zoneTypePrice = $zoneType->zoneTypePrice()->first();
         // dd($zoneType);
 
-        $zones = Zone::whereActive(true)->whereIn('service_location_id',get_user_location_ids(auth()->user()))->get(); // Assuming you want to pass all zones for the select dropdown
+        $zones = [$zoneType->zone];
         $vehicleTypes = VehicleType::whereActive(true)->get(); // Assuming you want to pass all vehicle types for the select dropdown
 
 
@@ -225,6 +231,10 @@ class SetPriceController extends Controller
             'support_airport_fee' => $request->support_airport_fee,
             'support_outstation' => $request->support_outstation,
             // 'minimum_trip_distane' => $request->minimum_trip_distane,
+            'enable_shared_ride' => $request->enable_shared_ride,
+            'price_per_seat' => $request->price_per_seat,
+            'shared_price_per_distance' => $request->shared_price_per_distance,
+            'shared_cancel_fee' => $request->shared_cancel_fee,
 
         ]);
         // dd($zoneType);
@@ -376,6 +386,13 @@ class SetPriceController extends Controller
             'free_min' => 'required',
             'time_price_per_min' => 'required',
             'cancellation_fee' => 'required',
+            'admin_commission_type' => 'required',
+            'admin_commission' => 'required',
+            'admin_commission_type_from_driver' => 'required',
+            'admin_commission_from_driver' => 'required',
+            'admin_commission_type_from_owner' => 'required',
+            'admin_commission_from_owner' => 'required',
+            'service_tax' => 'required',
         ]);
 
         $zoneTypePrice = ZoneTypePrice::where('id', $request->zone_type_price_id)->first();
@@ -426,6 +443,13 @@ class SetPriceController extends Controller
             'distance_price_per_km' => 'required',
             'free_min' => 'required',
             'time_price_per_min' => 'required',
+            'admin_commission_type' => 'required',
+            'admin_commission' => 'required',
+            'admin_commission_type_from_driver' => 'required',
+            'admin_commission_from_driver' => 'required',
+            'admin_commission_type_from_owner' => 'required',
+            'admin_commission_from_owner' => 'required',
+            'service_tax' => 'required',
         ]);
       
 

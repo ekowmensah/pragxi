@@ -217,8 +217,8 @@ export default {
                           </div>
                         </div>
                         <div class="hstack gap-2 justify-content-center mt-4">
-                            <button type="button" class="btn btn-light" style="border:1px solid #16ad70">{{$t("cancel")}}</button>
-                            <button type="button" class="btn" style="background-color: #16ad70;color:white">{{$t("add_money")}}</button>
+                            <button type="button" class="btn btn-light" style="border:1px solid #001CAD;">{{$t("cancel")}}</button>
+                            <button type="button" class="btn" style="background-color: #001CAD;;color:white">{{$t("add_money")}}</button>
                         </div>
                       </div>
                     </div></div>
@@ -284,7 +284,7 @@ export default {
 .wallet{
   width: 300px;
   height: 550px;
-  background-image: url(/images/wallet-settings.jpeg);
+  background-image: url(/images/new-wallet-settings.jpg);
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
@@ -292,7 +292,7 @@ export default {
 .rtl .wallet{
   width: 300px;
   height: 550px;
-  background-image: url(/images/wallet-settings.jpeg);
+  background-image: url(/images/new-wallet-settings.jpg);
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;

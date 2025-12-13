@@ -11,7 +11,6 @@ use App\Http\Controllers\ApiController;
 use App\Models\Payment\UserWalletHistory;
 use App\Models\Payment\DriverWalletHistory;
 use App\Transformers\Payment\WalletTransformer;
-use App\Base\Payment\BrainTreeTasks\BraintreeTask;
 use App\Transformers\Payment\DriverWalletTransformer;
 use App\Http\Requests\Payment\AddMoneyToWalletRequest;
 use App\Transformers\Payment\UserWalletHistoryTransformer;
@@ -220,6 +219,8 @@ class PaymentController extends BaseController
                 'enable_openpix'=> get_payment_settings('enable_openpix'),
                 'enable_myfatoora'=> get_payment_settings('enable_myfatoora'),
                 'enable_paymongo'=> get_payment_settings('enable_paymongo'),
+                'enable_paypal'=> get_payment_settings('enable_paypal'),
+                'enable_fedapay'=> get_payment_settings('enable_fedapay'),
             ];
 
             $flags = [];
@@ -244,6 +245,8 @@ class PaymentController extends BaseController
                 'openpix' => asset('assets/img/openpix.png'),
                 'myfatoora' => asset('assets/img/myfatoora.png'),
                 'paymongo' => asset('assets/img/paymongo.png'),
+                'paypal' => asset('assets/img/paypal.png'),
+                'fedapay' => asset('assets/img/fedapay.svg'),
             ];
 
             $url = env('APP_URL');
@@ -866,6 +869,8 @@ class PaymentController extends BaseController
             'enable_openpix'=> get_payment_settings('enable_openpix'),
             'enable_myfatoora'=> get_payment_settings('enable_myfatoora'),
             'enable_paymongo'=> get_payment_settings('enable_paymongo'),
+            'enable_paypal'=> get_payment_settings('enable_paypal'),
+            'enable_fedapay'=> get_payment_settings('enable_fedapay'),
         ];
 
         $flags = [];
@@ -890,6 +895,8 @@ class PaymentController extends BaseController
             'openpix' => asset('assets/img/openpix.png'),
             'myfatoora' => asset('assets/img/myfatoora.png'),
             'paymongo' => asset('assets/img/paymongo.png'),
+            'paypal' => asset('assets/img/paypal.png'),
+            'fedapay' => asset('assets/img/fedapay.svg'),
         ];
 
 
@@ -928,6 +935,8 @@ class PaymentController extends BaseController
             'enable_openpix'=> get_payment_settings('enable_openpix'),
             'enable_myfatoora'=> get_payment_settings('enable_myfatoora'),
             'enable_paymongo'=> get_payment_settings('enable_paymongo'),
+            'enable_paypal'=> get_payment_settings('enable_paypal'),
+            'enable_fedapay'=> get_payment_settings('enable_fedapay'),
         ];
 
         $flags = [];
@@ -953,6 +962,8 @@ class PaymentController extends BaseController
             'openpix' => asset('assets/img/openpix.png'),
             'myfatoora' => asset('assets/img/myfatoora.png'),
             'paymongo' => asset('assets/img/paymongo.png'),
+            'paypal' => asset('assets/img/paypal.png'),
+            'fedapay' => asset('assets/img/fedapay.svg'),
         ];
 
 

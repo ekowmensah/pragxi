@@ -5,7 +5,10 @@
       <BRow>
         <BCol lg="12">
           <BCard no-body id="tasksList">
-            <BCardHeader class="border-0"></BCardHeader>
+            <BCardHeader class="border-0">
+              <a href="" class="text-success text-decoration-underline text-decoration-underline-success float-end heart"
+               data-bs-toggle="modal" data-bs-target="#priceCalculation">{{$t("how_it_works")}}</a>
+            </BCardHeader>
             <BCardBody class="border border-dashed border-end-0 border-start-0">
               <form @submit.prevent="handleSubmit">
                 <FormValidation :form="form" :rules="validationRules" ref="validationRef">
@@ -26,11 +29,11 @@
                     </div>
                     <div class="col-sm-6">
                       <div class="mb-3">
-                        <label for="base_price" class="form-label">{{$t("base_price")}}
+                        <label for="base_price" class="form-label">{{$t("rental_base_price")}}
                           <span class="text-danger">* </span>
                           <!-- ({{$t("kilo_meter")}}) -->
                         </label>
-                        <input type="number" step="any" class="form-control" :placeholder="$t('enter_base_price')" id="base_price" v-model.number="form.base_price">
+                        <input type="number" step="any" class="form-control" :placeholder="$t('enter_rental_base_price')" id="base_price" v-model.number="form.base_price">
                         <span v-for="(error, index) in errors.base_price" :key="index" class="text-danger">{{ error }}</span>
                       </div>
                     </div>
@@ -71,6 +74,81 @@
                       </div>
                     </div>
                     <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission_type" class="form-label">{{$t("admin_commission_type_from_customer")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <select id="admin_commission_type" class="form-select" v-model="form.admin_commission_type">
+                          <option disabled value="">{{$t('select_admin_commission_type_from_customer')}}</option>
+                          <option value="1">{{$t('percentage')}}</option>
+                          <option value="2">{{$t('fixed_amount')}}</option>
+                        </select>
+                        <span v-for="(error, index) in errors.admin_commission_type" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission" class="form-label">{{$t("admin_commission_from_customer")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" min=0 step="any" class="form-control" :placeholder="$t('enter_admin_commission_from_customer')" id="admin_commission" v-model.number="form.admin_commission" :max="form.admin_commission_type == '1' ?  100: null ">
+                        <span v-for="(error, index) in errors.admin_commission" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission_type_from_driver" class="form-label">{{$t("admin_commission_type_from_driver")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <select id="admin_commission_type_from_driver" class="form-select" v-model="form.admin_commission_type_from_driver">
+                          <option disabled value="">{{$t('select_admin_commission_type_from_driver')}}</option>
+                          <option value="1">{{$t('percentage')}}</option>
+                          <option value="2">{{$t('fixed_amount')}}</option>
+                        </select>
+                        <span v-for="(error, index) in errors.admin_commission_type_from_driver" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission_from_driver" class="form-label">{{$t("admin_commission_from_driver")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" min=0 step="any" class="form-control" :placeholder="$t('enter_admin_commission_from_driver')" id="admin_commission_from_driver" v-model.number="form.admin_commission_from_driver" :max="form.admin_commission_type_from_driver == '1' ?  100: null ">
+                        <span v-for="(error, index) in errors.admin_commission_from_driver" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission_type_from_owner" class="form-label">{{$t("admin_commission_type_from_owner")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <select id="admin_commission_type_from_owner" class="form-select" v-model="form.admin_commission_type_from_owner">
+                          <option disabled value="">{{$t('select_admin_commission_type_from_owner')}}</option>
+                          <option value="1">{{$t('percentage')}}</option>
+                          <option value="2">{{$t('fixed_amount')}}</option>
+                        </select>
+                        <span v-for="(error, index) in errors.admin_commission_type_from_owner" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="admin_commission_from_owner" class="form-label">{{$t("admin_commission_from_owner")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" min=0 step="any" class="form-control" :placeholder="$t('enter_admin_commission_from_owner')" id="admin_commission_from_owner" v-model.number="form.admin_commission_from_owner" :max="form.admin_commission_type_from_owner == '1' ?  100: null ">
+                        <span v-for="(error, index) in errors.admin_commission_from_owner" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6">
+                      <div class="mb-3">
+                        <label for="service_tax" class="form-label">{{$t("service_tax")}}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input type="number" min=0 max=100 class="form-control":placeholder="$t('enter_service_tax')" id="service_tax" v-model.number="form.service_tax">
+                        <span v-for="(error, index) in errors.service_tax" :key="index" class="text-danger">{{ error }}</span>
+                      </div>
+                    </div>
+                  <div class="col-sm-6">
                     <div class="mb-3">
                       <label for="cancellation_fee" class="form-label">{{$t("cancellation_fee")}}
                         <span class="text-danger">*</span>
@@ -112,6 +190,50 @@
           </BCard>
         </BCol>
       </BRow>
+
+      <!-- priceCalculation % Modals -->
+      <div id="priceCalculation" class="modal fade" tabindex="-1" aria-labelledby="lowLabel" aria-hidden="true" style="display: none;">
+          <div class="modal-dialog">
+              <div class="modal-content">
+                  <div class="modal-header">
+                      <h5 class="modal-title" id="myModalLabel">Rental Commission</h5>
+                      <button type="button" @click="showCommission = false" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> </button>
+                  </div>
+                  <div class="modal-body">
+                      <h5 class="fs-15">
+                        Rental Commission Calculation
+                      </h5>
+                      <p class="text-muted"> Subtotal = <strong>150</strong>
+                        <span  v-if="showCommission"> <strong> = {{ calculatedPrice?.subtotal ?? 0 }}</strong></span>
+                      </p>
+                      <p class="text-muted"> {{$t("service_tax")}} = <strong>10 % = $15</strong>
+                        <span  v-if="showCommission"> <strong> = {{ calculatedPrice?.tax ?? 0 }}</strong></span>
+                      </p>
+                      <p class="text-muted"> {{ calculatedPrice.forDriver ? $t("driver_convenience_fee") : $t("owner_convenience_fee") }} = <strong>15 % = $22.5</strong>
+                        <span  v-if="showCommission"> <strong> = {{ calculatedPrice?.driver_commission ?? 0 }}</strong></span>
+                      </p>
+                      <p class="text-muted"> {{$t("convenience_fee")}} = <strong>15 % = $22.5</strong>
+                        <span  v-if="showCommission"> <strong> = {{ calculatedPrice?.commission ?? 0 }}</strong></span>
+                      </p>
+                      <p class="text-muted"> {{$t("rental_base_price")}} = <strong>$210</strong>
+                       <strong> = {{ form.base_price ?? 0 }}</strong>
+                      </p>
+                      <div class="form-check form-switch text-muted form-check-right">
+                          <input class="form-check-input" type="checkbox" role="switch" @click="forDriver = !forDriver" id="toggle_for_driver" :checked="forDriver">
+                          <label class="form-check-label" for="toggle_for_driver"> {{ $t('toggle_for_driver') }}</label>
+                      </div>
+                  </div>
+                  <div class="modal-footer">
+                      <button type="button" @click="showCommission = false" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                      <button type="button" v-if="showCommission" class="btn btn-info" @click="showCommission = false">Hide</button>
+                      <button type="button" class="btn btn-info" @click="calculateRentalPrice">Calculate</button>
+                  </div>
+
+              </div><!-- /.modal-content -->
+          </div><!-- /.modal-dialog -->
+      </div><!-- /.modal -->
+      <!-- modal end -->
+
     </Layout>
   </template>
   
@@ -152,6 +274,13 @@
         time_price_per_min: props.zoneTypePackage?.time_price_per_min || "",
         base_distance: props.zoneTypePackage?.free_distance || "",
         cancellation_fee: props.zoneTypePackage?.cancellation_fee || "",
+        admin_commission_type: props.zoneTypePackage ? props.zoneTypePackage.admin_commission_type || "" : "",
+        admin_commission: props.zoneTypePackage ? props.zoneTypePackage.admin_commission ?? 0 : "",
+        admin_commission_type_from_driver: props.zoneTypePackage ? props.zoneTypePackage.admin_commission_type_from_driver || "" : "",
+        admin_commission_from_driver: props.zoneTypePackage ? props.zoneTypePackage.admin_commission_from_driver ||  0 : "",
+        admin_commission_type_from_owner: props.zoneTypePackage ? props.zoneTypePackage.admin_commission_type_from_owner || "" : "",
+        admin_commission_from_owner: props.zoneTypePackage ? props.zoneTypePackage.admin_commission_from_owner ||  0 : "",
+        service_tax: props.zoneTypePackage ? props.zoneTypePackage.service_tax ||  0 : "",
       });
   
       const validationRules = {
@@ -162,6 +291,13 @@
         time_price_per_min: { required: true },
         base_distance: { required: true },
         cancellation_fee: { required: true },
+        admin_commission_type: { required: true },
+        admin_commission: { required: true },
+        admin_commission_type_from_driver: { required: true },
+        admin_commission_from_driver: { required: true },
+        admin_commission_type_from_owner: { required: true },
+        admin_commission_from_owner: { required: true },
+        service_tax: { required: true },
       };
   
       const validationRef = ref(null);
@@ -214,6 +350,90 @@
 
       });
   
+      const showCommission = ref(false);
+      const forDriver = ref(true);
+      const calculatedPrice = ref({});
+      const calculateRentalPrice = () =>{
+
+        let subtotal = 0;
+        let commission = 0;
+        let driver_commission = 0;
+        let tax = 0;
+
+        let total = form.base_price;
+        let percentageCharges = 100 + (form.service_tax ?? 0);
+        let fixedCharges = 0;
+
+        if(form.admin_commission > 0){
+          if(form.admin_commission_type == 1){
+            percentageCharges += form.admin_commission;
+          }else{
+            fixedCharges += form.admin_commission;
+          }
+        }
+
+        if(forDriver.value){
+          if(form.admin_commission_from_driver > 0){
+            if(form.admin_commission_type_from_driver == 1){
+              percentageCharges += form.admin_commission_from_driver;
+            }else{
+              fixedCharges += form.admin_commission_from_driver;
+            }
+          }
+        }else{
+          if(form.admin_commission_from_owner > 0){
+            if(form.admin_commission_type_from_owner == 1){
+              percentageCharges += form.admin_commission_from_owner;
+            }else{
+              fixedCharges += form.admin_commission_from_owner;
+            }
+          }
+        }
+
+
+        if(fixedCharges){
+          total -= fixedCharges;
+        }
+
+        subtotal = total*100/(percentageCharges);
+
+        if(form.admin_commission_type == 1){
+          commission += (subtotal * form.admin_commission/100);
+        }else{
+          commission += form.admin_commission;
+        }
+
+        if(forDriver.value){
+          if(form.admin_commission_from_driver > 0){
+            if(form.admin_commission_type_from_driver == 1){
+              driver_commission += (subtotal * form.admin_commission_from_driver/100);
+            }else{
+              driver_commission += form.admin_commission_from_driver;
+            }
+          }
+        }else{
+          if(form.admin_commission_from_owner > 0){
+            if(form.admin_commission_type_from_owner == 1){
+              driver_commission += (subtotal * form.admin_commission_from_owner/100);
+            }else{
+              driver_commission += form.admin_commission_from_owner;
+            }
+          }
+        }
+
+        tax = subtotal * form.service_tax/100
+
+
+        calculatedPrice.value = {
+          subtotal: subtotal.toFixed(2),
+          commission: commission.toFixed(2),
+          driver_commission: driver_commission.toFixed(2),
+          forDriver: forDriver.value,
+          tax: tax.toFixed(2),
+        };
+
+        showCommission.value = true;
+      };
       return {
         form,
         packageTypes: ref(props.packageTypes || []),
@@ -224,7 +444,11 @@
         validationRules,
         validationRef,
         errors,
-        unit
+        unit,
+        showCommission,
+        calculatedPrice,
+        calculateRentalPrice,
+        forDriver,
       };
     },
   };

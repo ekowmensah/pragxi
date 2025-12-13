@@ -22,7 +22,7 @@ class RequestFilter implements FilterContract
         return [
             'is_completed','is_cancelled','is_trip_start','is_paid','payment_opt','vehicle_type',
             'is_assigned','is_later','on_trip','date_option','ride_status','transport_type','zone_id',
-            'vehicle_type_id','is_bid_ride','service_location_id',
+            'vehicle_type_id','is_bid_ride','service_location_id','promo_id',
         ];
     }
 
@@ -51,7 +51,8 @@ class RequestFilter implements FilterContract
 
         if($value==1)
         {
-            $builder->where('is_cancelled', false)->where('user_rated', false)->where('is_driver_started', true)->orderBy('updated_at','DESC');
+            $hours_ago = now()->subHours(4)->toDateTimeString();
+            $builder->where('is_cancelled', false)->where('user_rated', false)->where('is_driver_started', true)->where('updated_at','>',$hours_ago)->orderBy('updated_at','DESC');
         }
 
 
@@ -161,9 +162,14 @@ class RequestFilter implements FilterContract
     }
 
     public function service_location_id($builder, $value=null) {
+        $builder->whereIn('service_location_id',get_user_location_ids(auth()->user()));
         if($value !== "all"){
-            $builder->where('service_location_id',$value)->whereIn('service_location_id',get_user_location_ids(auth()->user()));
+            $builder->where('service_location_id',$value);
         }
+    }
+    public function promo_id($builder, $value=null)
+    {
+        $builder->where('promo_id', $value);
     }
     //   public function driver_id($builder, $value = 0)
     // {

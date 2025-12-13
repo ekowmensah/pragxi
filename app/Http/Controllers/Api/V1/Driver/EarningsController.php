@@ -964,7 +964,7 @@ class EarningsController extends BaseController
             ->join('request_bills', 'requests.id', '=', 'request_bills.request_id')
             ->join('drivers', 'requests.driver_id', '=', 'drivers.id')
             ->select('drivers.name', 'requests.driver_id',
-                     DB::raw('COUNT(request_bills.id) as request_count'), DB::raw('ROUND(SUM(driver_commision), 2) as commission'))            ->groupBy('requests.driver_id', 'drivers.name')
+                     DB::raw('COUNT(request_bills.id) as request_count'), DB::raw('ROUND(SUM(driver_commision), 2) as commission'), DB::raw('count(*) as total'))            ->groupBy('requests.driver_id', 'drivers.name')
             ->orderBy('commission', 'desc')
             ->whereIn('requests.driver_id', $nearest_driver_ids)
             ->limit(20)

@@ -44,8 +44,6 @@ class Settings
     const DRIVER_SEARCH_RADIUS='driver_search_radius';
     const MINIMUM_TIME_FOR_SEARCH_DRIVERS_FOR_SCHEDULE_RIDE='minimum_time_for_search_drivers_for_schedule_ride';
     const MINIMUM_TIME_FOR_TRIP_START_DRIVERS_FOR_SCHEDULE_RIDE='minimum_time_for_starting_trip_drivers_for_schedule_ride';
-    const REFERRAL_commission_FOR_USER='referral_commission_for_user';
-    const REFERRAL_commission_FOR_DRIVER='referral_commission_for_driver';
     const MINIMUM_TRIPS_SHOULD_COMPLETE_TO_REFER_DRIVERS='minimum_trips_should_complete_to_refer_drivers';
     const GOOGLE_MAP_KEY='google_map_key';
     const GOOGLE_CLOUD_PROJECT_ID_FOR_TRANSLATION='google_project_id';
@@ -159,6 +157,7 @@ class Settings
     const DEFAULT_LAT='default_latitude';
     const DEFAULT_LONG='default_longitude';
     const GOOGLE_SHEET_ID='google_sheet_id';
+    const DEFAULT_TIMEZONE='default_timezone';
 
     const ENABLE_KHALTI_PAY='enable-khalti-pay';
     const KHALTI_PAY_ENVIRONMENT='khalti_pay_environment';
@@ -173,6 +172,8 @@ class Settings
     const SHOW_RIDE_WITHOUT_DESTINATION='show_ride_without_destination';
     const SHOW_INCENTIVE_FEATURE_FOR_DRIVER ='show_incentive_feature_for_driver';
 
+    const ENABLE_FIXED_FARE = 'enable_fixed_fare';
+
 
     const SHOW_WALLET_FEATURE_ON_MOBILE_APP='show_wallet_feature_on_mobile_app';
     const SHOW_WALLET_FEATURE_ON_MOBILE_APP_DRIVER='show_wallet_feature_on_mobile_app_driver';
@@ -182,7 +183,7 @@ class Settings
     const SHOW_WALLET_MONEY_TRANSFER_FEAUTRE_ON_MOBILE_APP='show_wallet_money_transfer_feature_on_mobile_app';
     const SHOW_WALLET_MONEY_TRANSFER_FEAUTRE_ON_MOBILE_APP_FOR_DRIVER='show_wallet_money_transfer_feature_on_mobile_app_for_driver';
     const SHOW_WALLET_MONEY_TRANSFER_FEAUTRE_ON_MOBILE_APP_FOR_OWNER='show_wallet_money_transfer_feature_on_mobile_app_for_owner';
-    const SHOW_EMAIL_OTP_FEAUTRE_ON_MOBILE_APP='show_email_otp_feature_on_mobile_app';
+    // const SHOW_EMAIL_OTP_FEAUTRE_ON_MOBILE_APP='show_email_otp_feature_on_mobile_app';
     
     const SHOW_BANK_INFO_FEATURE_ON_MOBILE_APP='show_bank_info_feature_on_mobile_app';   
     const ENABLE_WEB_BOOKING_FEATURE='enable_web_booking_feature';
@@ -248,6 +249,7 @@ class Settings
     const OWNER_LOGIN = 'owner_login';
     const DISPATCHER_LOGIN = 'dispatcher_login';
     const USER_LOGIN = 'user_login';
+    const DISPATCHER_LOGIN_PRO = 'dispatcher_login_pro';
 
 // Landing site
 
@@ -282,5 +284,67 @@ class Settings
 
     const ENABLE_MAXIMUM_DISTANCE_FEATURE = 'enable_maximum_distance_feature';
 
+    const ENABLE_USER_REFERRAL='enable_user_referral_earnings_value';
+    const ENABLE_DRIVER_REFERRAL='enable_driver_referral_earnings';
+    const REFERRAL_COMMISSION_FOR_USER = 'referral_commission_amount_for_user';
+    const REFERRAL_COMMISSION_FOR_DRIVER = 'referral_commission_amount_for_driver';
+    
+    const REFERRAL_TYPE = 'referral_type';
+    const REFERRAL_COMMISSION_FOR_NEW_USER_FROM_REFERER_USER = 'referral_commission_for_new_user_from_referer_user';
+    const REFERRAL_COMMISSION_FOR_NEW_DRIVER_FROM_REFERER_USER = 'referral_commission_for_new_driver_from_referer_user';
+    const ENABLE_REFERRAL_CONDITION_BY_RIDE_COUNT = 'enable_referral_condition_by_ride_count';
+    const ENABLE_REFERRAL_CONDITION_BY_EARNING = 'enable_referral_condition_by_earning';
+    const REFERRAL_CONDITION_USER_RIDE_COUNT = 'referral_condition_user_ride_count';
+    const REFERRAL_CONDITION_DRIVER_RIDE_COUNT = 'referral_condition_driver_ride_count';
+    const REFERRAL_CONDITION_USER_SPENT_AMOUNT = 'referral_condition_user_spent_amount';
+    const REFERRAL_CONDITION_DRIVER_EARNING_AMOUNT = 'referral_condition_driver_earning_amount';
+
+// Driver Referral Settings //
+    const DRIVER_REFERRAL_TYPE = 'driver_referral_type';
+    const REFERRAL_COMMISSION_FOR_NEW_USER_FROM_REFERER_DRIVER = 'referral_commission_for_new_user_from_referer_driver';
+    const REFERRAL_COMMISSION_FOR_NEW_DRIVER_FROM_REFERER_DRIVER = 'referral_commission_for_new_driver_from_referer_driver';
+    const ENABLE_DRIVER_REFERRAL_CONDITION_BY_EARNING = 'enable_driver_referral_condition_by_earning';
+    const ENABLE_DRIVER_REFERRAL_CONDITION_BY_RIDE_COUNT = 'enable_driver_referral_condition_by_ride_count';
+    const DRIVER_REFERRAL_CONDITION_USER_RIDE_COUNT = 'driver_referral_condition_user_ride_count';
+    const DRIVER_REFERRAL_CONDITION_DRIVER_RIDE_COUNT = 'driver_referral_condition_driver_ride_count';
+    const DRIVER_REFERRAL_CONDITION_USER_SPENT_AMOUNT = 'driver_referral_condition_user_spent_amount';
+    const DRIVER_REFERRAL_CONDITION_DRIVER_EARNING_AMOUNT = 'driver_referral_condition_driver_earning_amount';
+    
+
+    const DISPATCHER_SIDEBAR_COLOR = 'dispatcher_sidebar_color';
+    const DISPATCHER_SIDEBAR_TXT_COLOR =  'dispatcher_sidebar_txt_color';
+
+    // const ENABLE_EMAIL_LOGIN = 'enable_email_login';
+
+    const ENABLE_USER_EMAIL_LOGIN = 'enable_user_email_login';
+    const ENABLE_USER_MOBILE_LOGIN = 'enable_user_mobile_login';
+
+    const ENABLE_DRIVER_EMAIL_LOGIN = 'enable_driver_email_login';
+    const ENABLE_DRIVER_MOBILE_LOGIN = 'enable_driver_mobile_login';
+
+    const ENABLE_OWNER_EMAIL_LOGIN ='enable_owner_email_login';
+    const ENABLE_OWNER_MOBILE_LOGIN = 'enable_owner_mobile_login';
+// User sign-in //
+    const ENABLE_USER_SIGN_IN_EMAIL_OTP = 'enable_user_sign_in_email_otp';
+    const ENABLE_USER_SIGN_IN_EMAIL_PASSWORD = 'enable_user_sign_in_email_password';
+    const ENABLE_USER_SIGN_IN_MOBILE_OTP = 'enable_user_sign_in_mobile_otp';
+    const ENABLE_USER_SIGN_IN_MOBILE_PASSWORD = 'enable_user_sign_in_mobile_password';
+// User sign-up //
+    // const ENABLE_USER_SIGN_UP_EMAIL_OTP = 'enable_user_sign_up_email_otp';
+    // const ENABLE_USER_SIGN_UP_EMAIL_PASSWORD = 'enable_user_sign_up_email_password';
+    // const ENABLE_USER_SIGN_UP_MOBILE_OTP = 'enable_user_sign_up_mobile_otp';
+    // const ENABLE_USER_SIGN_UP_MOBILE_PASSWORD = 'enable_user_sign_up_mobile_password';
+// Driver sign-in //
+    const ENABLE_DRIVER_SIGN_IN_EMAIL_OTP = 'enable_driver_sign_in_email_otp';
+    const ENABLE_DRIVER_SIGN_IN_EMAIL_PASSWORD = 'enable_driver_sign_in_email_password';
+    const ENABLE_DRIVER_SIGN_IN_MOBILE_OTP = 'enable_driver_sign_in_mobile_otp';
+    const ENABLE_DRIVER_SIGN_IN_MOBILE_PASSWORD = 'enable_driver_sign_in_mobile_password';
+// Owner sign-in //
+    const ENABLE_OWNER_SIGN_IN_EMAIL_OTP = 'enable_owner_sign_in_email_otp';
+    const ENABLE_OWNER_SIGN_IN_EMAIL_PASSWORD = 'enable_owner_sign_in_email_password';
+    const ENABLE_OWNER_SIGN_IN_MOBILE_OTP = 'enable_owner_sign_in_mobile_otp';
+    const ENABLE_OWNER_SIGN_IN_MOBILE_PASSWORD = 'enable_owner_sign_in_mobile_password';
+
+    const BIDDING_RIDE_MAXIMUM_DISTANCE = 'bidding_ride_maximum_distance';
 
 }

@@ -266,8 +266,8 @@ export default {
                                         <!-- <td>{{ SerialNumber(index) }}</td> -->
                                         <td>{{ result.name }}</td>
                                         <td>{{ result.service_location_name }}</td>
-                                        <td>{{ emailFromUser(result) }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.email }}</td>
+                                        <td>{{ result.mobile_number }}</td>
                                         <td>
                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }}</span>
                                             <span v-else-if="result.transport_type === 'delivery'">{{ $t('delivery') }}</span>

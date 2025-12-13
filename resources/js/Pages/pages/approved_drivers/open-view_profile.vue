@@ -450,6 +450,12 @@ export default {
         const ratingPaginator = ref({});
         const documentResults = ref([]);
 
+        const planResults = ref([]);
+        const planPaginator = ref({});
+
+        const filter4 = useForm({ all: "", locked: "",limit:10 });
+        const planpaginatorOption = ref({});
+
 
         const fetchDatas1 = async (page = 1) => {
             try {
@@ -614,6 +620,44 @@ export default {
             fetchRatingDatas(page);
         };
 
+        const planPaginatorOptions = () => {
+            planpaginatorOption.value = [10, 25, 50, 100, 200, 500]; // Default static options
+        };
+
+        const changePlanDatasPerPage = () => {
+            fetchPlanDatas(); // Fetch new data
+        };
+
+        const fetchPlanDatas = async (page = 1) => {
+            try {
+                const params = {
+                    limit : filter4.limit,
+                    page : page,
+                };
+                const response = await axios.get(`/subscription/driver-plan-list/${props.driver.id}`, { params });
+                planResults.value = response.data.results;
+                planPaginator.value = response.data.paginator;
+                planPaginatorOptions(planPaginator.value.total);// Update paginator options dynamically
+
+            } catch (error) {
+                console.error(t('error_fetching_plan_request_drivers'), error);
+            }
+        };
+
+        const expire = async () =>{
+            try {
+                await axios.post(`/subscription/driver-plan-expire/${props.driver.id}`);
+                window.location.reload();
+            } catch (error) {
+                console.error(t('error_fetching_plan_request_drivers'), error);
+            }
+        };
+
+        const handlePlanChanged = async (page) => {
+            fetchPlanDatas(page);
+        };
+
+
         return {
             form,
             validationMessage,
@@ -654,6 +698,15 @@ export default {
             series,
             tripOptions,
 
+            planResults,
+            planPaginator,
+            filter4,
+            fetchPlanDatas,
+            handlePlanChanged,
+            changePlanDatasPerPage,
+            planpaginatorOption,
+            expire,
+
 
             approveDocument,
             declineDocument,
@@ -693,6 +746,7 @@ export default {
         this.fetchWithdrawalDatas();
         this.fetchRatingDatas();
         this.fetchDocumentDatas();
+        this.fetchPlanDatas();
     },
 };
 </script>
@@ -723,11 +777,11 @@ export default {
                             <div class="col-sm-3 mt-4 profile-border">                               
                                 <div class=" d-flex align-items-center ">
                                     <i class=" ri-phone-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{mobileFromUser(driver)}}</span>
+                                    <span>{{driver.mobile_number}}</span>
                                 </div>                                
                                 <div class=" d-flex align-items-center ">
                                     <i class="ri-mail-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{emailFromUser(driver)}}</span>
+                                    <span>{{driver.email}}</span>
                                 </div>  
                                 <div class=" d-flex align-items-center ">
                                     <i class="  ri-logout-box-r-line" style="font-size:20px"></i> &nbsp;&nbsp;
@@ -781,6 +835,11 @@ export default {
                                     <li class="nav-item">
                                         <a class="nav-link" data-bs-toggle="tab" href="#documents" role="tab" aria-selected="false">
                                             {{$t("documents")}}
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" data-bs-toggle="tab" href="#plan-history" role="tab" aria-selected="false">
+                                            {{$t("subscription")}}
                                         </a>
                                     </li>
                                 </ul>
@@ -1497,7 +1556,7 @@ export default {
                                                 <tbody v-if="results1.length > 0">
                                                     <tr v-for="(result, index) in results1" :key="index">
                                                         <!-- <td>{{ index+1 }}</td> -->
-                                                        <td>{{ result.converted_created_at }}</td>
+                                                        <td>{{ result.created_at }}</td>
                                                         <td>{{ currency[0] }}{{ result.amount ?? '-' }}</td>
                                                         <td>{{ driver.name }}</td>
                                                         <td>{{ result.remarks }} </td>
@@ -1823,6 +1882,74 @@ export default {
                                         </FormValidation>
                                     </form>
                                 </BModal>
+                            </div>
+                            
+                            <div class="tab-pane  p-3" id="plan-history" role="tabpanel">
+                                <BCard>
+                                    <BCardBody>
+                                        <BCol md="3" class="mb-3">
+                                            <div class="d-flex align-items-center mt-3">
+                                                <label class="me-2 text-muted">{{$t("show")}}</label>
+                                                <select v-model="filter4.limit" @change="changePlanDatasPerPage" class="form-select form-select-sm w-auto">
+                                                <option v-for="option in planpaginatorOption" :key="option" :value="option">
+                                                    {{ option }}
+                                                </option>
+                                                </select>
+                                                <label class="ms-2 text-muted">{{$t("entries")}}</label>
+                                            </div>
+                                        </BCol>
+                                        <div class="table-responsive">
+                                            <table class="table align-middle position-relative table-nowrap">
+                                                <thead class="table-active">
+                                                    <tr>
+                                                        <th scope="col">{{$t("date")}}</th>
+                                                        <th scope="col">{{$t("name")}}</th>
+                                                        <th scope="col">{{$t("expiry_date")}}</th>
+                                                        <!-- <th scope="col">{{$t("status")}}</th> -->
+                                                        <th scope="col">{{$t("action")}}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody v-if="planResults.length > 0">
+                                                    <tr v-for="(result, index) in planResults" :key="index">
+                                                        <td> {{ result.converted_created_at }}</td>
+                                                        <td> {{ result.name }}</td>
+                                                        <td>  {{ result.converted_expired_at }}</td>
+
+                                                        <!-- <td>
+                                                            <template v-if="result.payment_status == 'approved'">
+                                                                <BBadge variant="success" class="text-uppercase">{{$t("approved")}}</BBadge>
+                                                            </template>
+                                                            <template v-else-if="result.payment_status == 'requested'">
+                                                                <BBadge variant="warning" class="text-uppercase">{{$t("requested")}}</BBadge>
+                                                            </template>
+                                                            <template v-else>
+                                                                <BBadge variant="danger" class="text-uppercase">{{$t('declined')}}</BBadge>
+                                                            </template>
+                                                        </td> -->
+                                                        <td>
+                                                            <button 
+                                                                v-if="driver.is_subscribed == 1 && driver.subscription_detail_id == result.id"
+                                                                type="button"
+                                                                class="btn btn-outline-danger waves-effect waves-light btn-sm" 
+                                                                @click="expire">
+                                                                {{$t("expire")}}
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tbody v-else>
+                                                    <tr>
+                                                        <td colspan="7" class="text-center">
+                                                            <img src="@assets/images/search-file.gif" alt="Loading..." style="width:100px" />
+                                                            <h5>{{$t("no_data_found")}}</h5>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                            <Pagination :paginator="planPaginator" @page-changed="handlePlanChanged" />
+                                        </div>
+                                    </BCardBody>
+                                </BCard>
                             </div>
 
                         </div>  

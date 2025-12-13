@@ -235,19 +235,6 @@ export default {
             }
         };
 
-        const mobileFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.mobile_number;
-        }
-
-        const emailFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.email
-        }
 
         // const handlePageChanged = async (page) => {
         //     fetchDatas(page);
@@ -292,8 +279,6 @@ export default {
             clearFilter,
             fetchDatas,
             filter,
-            mobileFromUser,
-            emailFromUser,
             handlePageChanged,
             toggleActiveStatus,
             editData,
@@ -389,8 +374,8 @@ export default {
                                     <tr v-for="(result, index) in results" :key="index">
                                         <td>{{ result.name }}</td>
                                         <td>{{ result.gender }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
-                                        <td>{{ emailFromUser(result) }}</td>
+                                        <td>{{ result.mobile_number }}</td>
+                                        <td>{{ result.email }}</td>
 
                                        <td v-if="permissions.includes('toggle-user')">
                                             <div :class="{
@@ -415,7 +400,7 @@ export default {
                                                     <a class="dropdown-item" href="#" @click.prevent="editData(result)" v-if="permissions.includes('edit-user')">
                                                         <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("edit")}}
                                                     </a>
-                                                    <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-user')">
+                                                    <a class="dropdown-item" href="#" @click.prevent="editPassData(result)" v-if="permissions.includes('edit-user') && app_for !== 'demo'">
                                                         <i class="bx bxs-edit-alt align-center text-muted me-2"></i>{{$t("update_password")}}
                                                     </a>
                                                     <a class="dropdown-item" href="#" @click.prevent="deleteModal(result.id)" v-if="permissions.includes('delete-user') && app_for !== 'demo'">
@@ -524,11 +509,11 @@ export default {
                                     <tr>
                                         <td class="fw-medium" scope="row">
                                             <i class="las la-phone fs-24"></i></td>
-                                        <td>{{ mobileFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.mobile_number ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <!-- <tr>
                                         <td class="fw-medium" scope="row">Last Contacted</td>

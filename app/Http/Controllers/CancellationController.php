@@ -6,9 +6,10 @@ use App\Models\Admin\CancellationReason;
 use Illuminate\Http\Request;
 use App\Base\Libraries\QueryFilter\QueryFilterContract;
 use App\Base\Filters\Admin\CancellationReasonFilter;
+use App\Http\Controllers\Api\V1\BaseController;
 use Illuminate\Support\Facades\Log;
 
-class cancellationController extends Controller
+class CancellationController extends BaseController
 {
     public function index() {
         return Inertia::render('pages/cancellation/index');

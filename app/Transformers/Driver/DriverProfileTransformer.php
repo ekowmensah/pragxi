@@ -71,8 +71,8 @@ class DriverProfileTransformer extends Transformer
             'transport_type' => $user->transport_type ?? 'both',
             'name' => $user->name,
             'gender' => $user->user->gender,
-            'email' => $user->email,
-            'mobile' => $user->mobile_number,
+            'email' => $user->masked_email,
+            'mobile' => $user->masked_mobile_number,
             'profile_picture' => $user->profile_picture,
             'active' => (bool)$user->active,
             'approve' => (bool)$user->approve,
@@ -124,6 +124,8 @@ class DriverProfileTransformer extends Transformer
             'android_app' =>  "ANDROID - ".get_settings('android_driver'),
             'ios_app' =>  "IOS - ".get_settings('ios_driver'),
             'has_waiting_ride'=>false,
+            'occupied_seats'=>$user->occupied_seats,
+            'bidding_ride_maximum_distance'=>  get_settings(Settings::BIDDING_RIDE_MAXIMUM_DISTANCE),
 
         ];
 
@@ -549,20 +551,29 @@ class DriverProfileTransformer extends Transformer
      */
     public function includeOnTripRequest(Driver $user)
     {
+        $request = null;
+        if(request()->has('current_ride') && request()->current_ride){
 
-        $request =  $user->requestDetail()->where(function($query){
-            $query->where('is_cancelled', false)->where('driver_rated', false)
-                ->where(function($subQuery){
-                    $subQuery->where('is_driver_started', true)
-                            ->orwhere(function($deliveryQuery){
-                                $deliveryQuery->where('transport_type','delivery')->where('is_driver_arrived',true);
-                            });
-                });
-        })->orderBy('created_at','ASC')->first();
+            $request =$user->requestDetail()->where('is_cancelled',false)->where('id',request()->current_ride)->first();
+
+        }else{
+
+            $request =  $user->requestDetail()->where(function($query){
+                $hours_ago = now()->subHours(4)->toDateTimeString();
+                $query->where('is_cancelled', false)->where('driver_rated', false)->where('updated_at','>',$hours_ago)
+                    ->where(function($subQuery){
+                        $subQuery->where('is_driver_started', true)
+                                ->orwhere(function($deliveryQuery){
+                                    $deliveryQuery->where('transport_type','delivery')->where('is_driver_arrived',true);
+                                });
+                    });
+            })->orderBy('created_at','ASC')->first();
+        }
 
         return $request
-        ? $this->item($request, new TripRequestTransformer)
+        ? $this->item($request->fresh(), new TripRequestTransformer)
         : $this->null();
+        
     }
 
 

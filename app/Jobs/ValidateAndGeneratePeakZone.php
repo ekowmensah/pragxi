@@ -71,14 +71,16 @@ class ValidateAndGeneratePeakZone implements ShouldQueue
         $database = App::make(Database::class);
 
 
-        $search_radius = get_settings('peak_zone_radius');
+        $zone = find_zone($this->pick_lat,$this->pick_lng);
 
-        $findable_duration = get_settings('peak_zone_history_duration');
-        $expiry_duration = get_settings('peak_zone_duration');
-        $distance_price_percentage = get_settings('distance_price_percentage');
+        $search_radius = $zone->peak_zone_radius;
+
+        $findable_duration = $zone->peak_zone_history_duration;
+        $expiry_duration = $zone->peak_zone_duration;
+        $distance_price_percentage = $zone->distance_price_percentage;
 
 
-        $minimum_no_rides = get_settings('peak_zone_ride_count');
+        $minimum_no_rides = $zone->peak_zone_ride_count;
 
         $haversine = "(6371 * acos(cos(radians($this->pick_lat)) * cos(radians(pick_lat)) * cos(radians(pick_lng) - radians($this->pick_lng)) + sin(radians($this->pick_lat)) * sin(radians(pick_lat))))";
 

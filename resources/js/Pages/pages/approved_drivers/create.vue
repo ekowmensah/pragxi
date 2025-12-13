@@ -111,10 +111,10 @@ export default {
             return errors;
         };
 
-        if(props.app_for == "demo"){
-            form.mobile = "**********";
-            form.email = "**********";
-        }
+        // if(props.app_for == "demo"){
+        //     form.mobile = "**********";
+        //     form.email = "**********";
+        // }
     const handleSubmit = async () => {
       // alert("dfhgusdhfkjsd");
     // Validate form fields locally first
@@ -170,7 +170,11 @@ export default {
                 successMessage.value = response.data.successMessage;
                 form.reset(); // Reset form after successful submission
                 isButtonDisabled.value = false;
-                router.get('/approved-drivers'); // Redirect or navigate to another route
+                if (props.driver && props.driver.approve == 1) {
+                  router.get('/approved-drivers');
+                }else{
+                  router.get('/pending-drivers');
+                }
             } else {
                 isButtonDisabled.value = false;
                 console.error(t('unexpected_response_status'), response.status);

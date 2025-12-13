@@ -29,9 +29,12 @@ class ZoneType extends Model
      */
     protected $fillable = [
         'zone_id', 'type_id','payment_type','active','bill_status','transport_type','order_number',
-        'admin_commision_type','admin_commision','admin_commission_type_from_driver',
-        'admin_commission_from_driver','admin_commission_type_for_owner',
-        'admin_commission_for_owner','service_tax','airport_surge','trip','support_airport_fee','support_outstation',
+        'airport_surge','trip','support_airport_fee','support_outstation',
+        'admin_commision_type','admin_commision','service_tax',
+        'admin_commission_type_from_driver', 'admin_commission_from_driver',
+        'admin_commission_type_for_owner', 'admin_commission_for_owner',
+        'enable_shared_ride','price_per_seat','shared_price_per_distance','shared_cancel_fee',
+        'drop_zone',
     ];
 
     /**
@@ -61,7 +64,7 @@ class ZoneType extends Model
     * @var array
     */
     protected $appends = [
-        'vehicle_type_name','icon', 'zone_name'
+        'vehicle_type_name','icon', 'zone_name', 'drop_zone_name',
     ];
     /**
      * The zone type that belongs to.
@@ -153,5 +156,25 @@ class ZoneType extends Model
     public function preference()
     {
         return $this->hasMany(PreferencePrices::class, 'zone_type_id', 'id');
+    }
+
+    /**
+     * The zone type that belongs to.
+     * @tested
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\belongsTo
+     */
+    public function dropZoneDetail()
+    {
+        return $this->belongsTo(Zone::class, 'drop_zone', 'id');
+    }
+
+
+    public function getDropZoneNameAttribute()
+    {
+        if (!$this->dropZoneDetail()->exists()) {
+            return null;
+        }
+        return $this->dropZoneDetail->name;
     }
 }

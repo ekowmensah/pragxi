@@ -271,7 +271,7 @@ export default {
                                     <tr v-for="(result, index) in results" :key="index">
                                         <td> {{ result.name }}</td>
                                         <td> {{ result.transport_type }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.mobile }}</td>
                                         <td> 
                                             <div>
                                                 <i v-for="n in 5" :key="n"

@@ -329,8 +329,8 @@ export default {
                                 <tbody v-if="results.length > 0">
                                     <tr v-for="(result, index) in results" :key="index">
                                         <td>{{ result.name }}</td>
-                                        <td>{{ emailFromUser(result) }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.email }}</td>
+                                        <td>{{ result.mobile_number }}</td>
                                         <td>
                                             <BButton class="btn btn-soft-danger btn-sm m-2" size="sm" v-if="permissions.includes('delete-owner') && app_for !== 'demo'"
                                                 type="button" @click.prevent="deleteModal(result.id)"

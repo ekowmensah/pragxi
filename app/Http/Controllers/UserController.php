@@ -27,6 +27,7 @@ use App\Jobs\Mails\SendUserRegistationMailNotification;
 use App\Jobs\Mails\SendWalletAmountMailNotification;
 use App\Models\Request\Request as RequestRequest;
 use App\Base\Filters\Admin\RequestFilter;
+use App\Models\Admin\Setting;
 
 
 class UserController extends BaseController
@@ -112,6 +113,7 @@ class UserController extends BaseController
         
         $created_params['password'] = bcrypt($request->input('password'));
 
+        $created_params['refferal_code'] = str_random(6);
         $created_params['active'] = true;
 
         
@@ -236,6 +238,9 @@ class UserController extends BaseController
                 $errors['mobile'] ='Provided mobile has already been taken';
             }
         
+            if(!$user->refferal_code){
+                $updated_params['refferal_code'] = str_random(6);
+            }
             if(count($errors)){
                 return response()->json([ 'errors'=>$errors ], 422);
             }
@@ -449,8 +454,15 @@ class UserController extends BaseController
     public function profileEdit() 
     {
         $user = auth()->user();
+         $dispathcer_addons = Setting::whereName('dispatcher-addons')->pluck('value')->first();
     
         if (access()->hasRole('dispatcher')) {
+
+            if($dispathcer_addons == 1 && request()->input('dispatcher') == 'dispatcher-pro' ){
+                return Inertia::render('pages/dispatch-pro-profile-edit', [
+                    'auth' => ['user' => $user]
+                ]);
+            }
 
             return Inertia::render('pages/dispatch-profile-edit', [
                 'auth' => ['user' => $user]

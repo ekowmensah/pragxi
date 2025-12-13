@@ -797,11 +797,11 @@ export default {
                             <div class="col-sm-6 mt-4">                               
                                 <div class=" d-flex align-items-center ">
                                     <i class=" ri-phone-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{mobileFromUser(owner)}}</span>
+                                    <span>{{owner.mobile_number}}</span>
                                 </div>                                
                                 <div class=" d-flex align-items-center ">
                                     <i class="ri-mail-line" style="font-size:20px"></i> &nbsp;&nbsp;
-                                    <span>{{emailFromUser(owner)}}</span>
+                                    <span>{{owner.email}}</span>
                                 </div>  
                                 <!-- <div class=" d-flex align-items-center ">
                                     <i class="  ri-logout-box-r-line" style="font-size:20px"></i> &nbsp;&nbsp;
@@ -1289,7 +1289,7 @@ export default {
                                                     <tr v-for="(result, index) in driverIds" :key="index">
                                                         <td>{{ result.name }}</td>
                                                         <td>{{ result.service_location_name }}</td>
-                                                        <td>{{ mobileFromUser(result) }}</td>
+                                                        <td>{{ result.mobile_number }}</td>
                                                         <td>
                                                             <span v-if="result.transport_type === 'taxi'">{{ $t('taxi') }}</span>
                                                             <span v-else-if="result.transport_type === 'delivery'">{{ $t('delivery') }}</span>

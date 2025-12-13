@@ -396,8 +396,8 @@ export default {
                                         <td>{{ result.name }}</td>
                                         <td>{{ result.converted_deleted_at }}</td>
                                         <td>{{ result.gender }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
-                                        <td>{{ emailFromUser(result) }}</td>
+                                        <td>{{ result.mobile_number }}</td>
+                                        <td>{{ result.email }}</td>
 
                                        <td v-if="permissions.includes('toggle-user')">
                                             <div :class="{
@@ -526,7 +526,7 @@ export default {
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-calendar-times fs-24"></i></td>

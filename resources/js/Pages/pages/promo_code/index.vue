@@ -55,7 +55,7 @@ export default {
         const filter = useForm({
             status: null,
             transport_type: null,
-            service_location_id: null,
+            service_location_id: 'all',
             limit:10
         });
         const results = ref([]); // Spread the results to make them reactive
@@ -209,6 +209,10 @@ export default {
             router.get(`/promo-code/edit/${result.id}`); 
         };
 
+        const viewHistory = async (result) =>  {
+            router.get(`/promo-code/history/${result.id}`); 
+        };
+
         const updatePaginatorOptions = () => {
             paginatorOption.value = [10, 25, 50, 100,200,500]; // Default static options
         };
@@ -243,11 +247,13 @@ export default {
             filter,
             handlePageChanged,
             editData,
+            viewHistory,
             capitalizeFirstLetter,
             toggleActiveStatus,
             rightOffcanvas,
             paginatorOption,
-            changeEntriesPerPage
+            changeEntriesPerPage,
+            selectedLocation
 
         };
     },
@@ -257,6 +263,7 @@ export default {
   },
   mounted() {
         this.filter.service_location_id = this.selectedLocation;
+        console.log("this.filter.service_location_id",this.filter.service_location_id);
         this.fetchDatas();
         const savedPage = localStorage.getItem("promo-code/list");
         if(savedPage){
@@ -348,6 +355,11 @@ export default {
                                             </div>
                                         </td>
                                         <td>
+                                            <BButton @click.prevent="viewHistory(result)" v-if="permissions.includes('edit-promo')"
+                                                class="btn btn-soft-info btn-sm m-2"
+                                                data-bs-toggle="tooltip" v-b-tooltip.hover :title="$t('view')">
+                                                <i class='bx bxs-show bx-xs'></i>
+                                            </BButton>
                                             <BButton @click.prevent="editData(result)" v-if="permissions.includes('edit-promo')"
                                                 class="btn btn-soft-warning btn-sm m-2"
                                                 data-bs-toggle="tooltip" v-b-tooltip.hover :title="$t('edit')">

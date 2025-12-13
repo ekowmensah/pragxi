@@ -206,13 +206,13 @@ class DispatcherController extends StripeController
         $normal_taxi = MobileAppSetting::active()->where('service_type','normal')->Where('transport_type','taxi')->exists();
         $normal_delivery = MobileAppSetting::active()->where('service_type','normal')->Where('transport_type','delivery')->exists();
         if($normal_taxi && !$normal_delivery){
-            $transport_type_regular[] = 'Taxi';
+            $transport_type_regular[] = 'taxi';
         }
         elseif(!$normal_taxi && $normal_delivery){
-            $transport_type_regular[] = 'Delivery';
+            $transport_type_regular[] = 'delivery';
         }
         elseif($normal_taxi && $normal_delivery){
-            $transport_type_regular = ['Taxi', 'Delivery'];
+            $transport_type_regular = ['taxi', 'delivery'];
         }
 
 
@@ -220,23 +220,23 @@ class DispatcherController extends StripeController
         $rental_taxi = MobileAppSetting::active()->where('service_type','rental')->Where('transport_type','taxi')->exists();
         $rental_delivery = MobileAppSetting::active()->where('service_type','rental')->Where('transport_type','delivery')->exists();
         if($rental_taxi && $package_taxi){
-            $transport_type_rental[] = 'Taxi';
+            $transport_type_rental[] = 'taxi';
         }
         if($rental_delivery && $package_delivery){
-            $transport_type_rental[] = 'Delivery';
+            $transport_type_rental[] = 'delivery';
         }
 
 
         $outstation_taxi = MobileAppSetting::active()->where('service_type','outstation')->Where('transport_type','taxi')->exists();
         $outstation_delivery = MobileAppSetting::active()->where('service_type','outstation')->Where('transport_type','delivery')->exists();
         if($outstation_taxi && !$outstation_delivery){
-            $transport_type_outstation[] = 'Taxi';
+            $transport_type_outstation[] = 'taxi';
         }
         elseif($outstation_delivery && !$outstation_taxi){
-            $transport_type_outstation[] = 'Delivery';
+            $transport_type_outstation[] = 'delivery';
         }
         elseif($outstation_taxi && $outstation_delivery){
-            $transport_type_outstation = ['Taxi', 'Delivery'];
+            $transport_type_outstation = ['taxi', 'delivery'];
         }
 
         if($map_type=="open_street_map")

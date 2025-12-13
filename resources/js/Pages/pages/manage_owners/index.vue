@@ -123,19 +123,6 @@ export default {
             }
         };
 
-        const mobileFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.mobile_number;
-        }
-        const emailFromUser = (user) => {
-            if(props.app_for && props.app_for == "demo"){
-                return "***********";
-            }
-            return user.email
-        }
-
         const deleteModal = async (itemId) => {
             Swal.fire({
                 title: "Are you sure?",
@@ -266,8 +253,6 @@ export default {
             paginator,
             modalFilter,
             clearFilter,
-            mobileFromUser,
-            emailFromUser,
             fetchDatas,
             filter,
             addOwner,
@@ -374,8 +359,8 @@ export default {
                                     <tr v-for="(result, index) in results" :key="index">
                                         <td>{{ result.company_name }}</td>
                                         <!-- <td> {{ result.owner_name }}</td>   -->
-                                        <td>{{ emailFromUser(result) }}</td>
-                                        <td>{{ mobileFromUser(result) }}</td>
+                                        <td>{{ result.email }}</td>
+                                        <td>{{ result.mobile_number }}</td>
                                         <td v-if="permissions.includes('view-owner-document')">
                                             <!-- <Link @click="viewOwnerDocument(result)" href="#"> 
                                                 <i class="bx bxs-file text-primary" style="font-size: 35px"></i>
@@ -400,7 +385,7 @@ export default {
                                                 data-bs-toggle="tooltip" v-b-tooltip.hover title="Edit">
                                                 <i class='bx bxs-edit-alt bx-xs'></i>
                                             </BButton>
-                                            <BButton @click.prevent="editPassData(result)" v-if="permissions.includes('edit-owner')"
+                                            <BButton @click.prevent="editPassData(result)" v-if="permissions.includes('edit-owner') && app_for !== 'demo'"
                                                 class="btn btn-soft-secondary btn-sm m-2"
                                                 data-bs-toggle="tooltip" v-b-tooltip.hover :title="$t('update_password')">
                                                 <i class=' ri-lock-password-line bx-xs'></i>
@@ -504,11 +489,11 @@ export default {
                                     <tr>
                                         <td class="fw-medium" scope="row">
                                             <i class="las la-phone fs-24"></i></td>
-                                        <td>{{ mobileFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.mobile_number ?? "----" }}</td>
                                     </tr>
                                     <tr>
                                         <td class="fw-medium" scope="row"><i class="las la-envelope-open-text fs-24"></i></td>
-                                        <td>{{ emailFromUser(result) ?? "----" }}</td>
+                                        <td>{{ result.email ?? "----" }}</td>
                                     </tr>
                                     <!-- <tr>
                                         <td class="fw-medium" scope="row">Last Contacted</td>

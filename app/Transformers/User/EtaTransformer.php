@@ -275,6 +275,7 @@ class EtaTransformer extends Transformer
         $response['time'] = $ride->duration;
         $response['base_distance'] = $ride->base_distance;
         $response['calculated_distance'] = $ride->calculated_distance;
+        $response['enable_shared_ride'] = (boolean) $zone_type->enable_shared_ride;
 
         $response['free_waiting_time_in_mins_before_trip_start'] = $type_prices ? $type_prices->free_waiting_time_in_mins_before_trip_start ?? 0 : 0;
         $response['free_waiting_time_in_mins_after_trip_start'] = $type_prices ? $type_prices->free_waiting_time_in_mins_after_trip_start ?? 0 : 0;
@@ -325,6 +326,7 @@ class EtaTransformer extends Transformer
                     $response['show_rental_ride'] = false;
                 }
 
+        $response['fixed_fare'] = (boolean) $zone_type->dropZoneDetail()->exists();
 
         return $response;
     }

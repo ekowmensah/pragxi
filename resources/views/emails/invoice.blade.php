@@ -1,3 +1,4 @@
+<div id="invoiceContent">
 <div style="margin: 0; padding: 0">
 <table bgcolor="#eeeeee" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tbody>
@@ -774,7 +775,6 @@ Fare For
 <br>
 
 {{ number_format($data['data']['requestBill']['data']['base_distance'], 2)}}  
-{{ number_format($data['data']['total_distance'], 2) }}
 @if ($data['data']['unit'] == 'KM')
 <div>km</div>
 @else
@@ -908,7 +908,6 @@ font-size: 14px;
 font-weight: normal;
 line-height: 18px;
 ">
-Additional
 Distance
 Fare
 for <br>
@@ -1034,7 +1033,6 @@ font-size: 14px;
 font-weight: normal;
 line-height: 18px;
 ">
-Additional
 Time
 Fare
 for <br>
@@ -2242,19 +2240,17 @@ style="padding-bottom: 5px; padding-left: 8px; font-family: Arial, Helvetica, 'H
 @php
 $payment = 'Cash';
 @endphp
-@if ($data['data']['payment_type_string'] == 1)
+@if ($data['data']['payment_type_string'] == 'cash')
 @php
 $payment = 'Cash';
 @endphp
-@elseif($data['data']['payment_type_string']
-== 0)
+@elseif($data['data']['payment_type_string'] == 'card')
 @php
 $payment = 'Card';
 @endphp
-@elseif($data['data']['payment_type_string']
-== 2)
+@elseif($data['data']['payment_type_string'] == 'wallet')
 @php
-$payment = 'Card';
+$payment = 'Wallet';
 @endphp
 @endif
 Paid by
@@ -2366,7 +2362,8 @@ style="width: 100%" class="CToWUd" /></td>
 </tbody>
 </table>
 </div>
-<script>
+</div>
+<!-- <script>
         window.onload = function() {
             // Automatically trigger the print dialog
             window.print();
@@ -2376,4 +2373,50 @@ style="width: 100%" class="CToWUd" /></td>
                 window.location.href = document.referrer;
             }, 500);
         };
-    </script>
+    </script> -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const invoiceDiv = document.getElementById("invoiceContent");
+
+    // Wait for all images to load
+    const images = invoiceDiv.getElementsByTagName("img");
+    let loadedImages = 0;
+    function generatePDF() {
+        if (loadedImages === images.length) {
+            const opt = {
+                margin: 0.3,
+                filename: `user_invoice_{{ $data['data']['request_number'] ?? 'user' }}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().from(invoiceDiv).set(opt).save().then(() => {
+                // Redirect back after download
+                window.location.href = document.referrer || "{{ url('requests') }}";
+            });
+        }
+    }
+
+    if (images.length === 0) {
+        generatePDF();
+    } else {
+        for (let i = 0; i < images.length; i++) {
+            if (images[i].complete) {
+                loadedImages++;
+            } else {
+                images[i].addEventListener('load', function() {
+                    loadedImages++;
+                    generatePDF();
+                });
+            }
+        }
+        generatePDF();
+    }
+});
+</script>

@@ -27,6 +27,8 @@ use App\Models\Request\Request as RequestModel;
 use App\Models\User;
 use Log;
 use Kreait\Firebase\Contract\Database;
+use App\Models\Admin\SubscriptionDetail;
+use App\Models\Admin\Subscription;
 
 class RazorPayController extends Controller
 {
@@ -81,6 +83,7 @@ class RazorPayController extends Controller
         $currency = $user->countryDetail->currency_code ?? "INR";
 
         $payment_for = $request->input('payment_for');
+        $plan_id = $request->input('plan_id');
         $request_id = $request->input('request_id') ?? "test";
 
 
@@ -93,7 +96,7 @@ class RazorPayController extends Controller
         ]);
 
         // Ensure that the order ID is passed correctly to the view
-        return view('Razorpay.razorpay', ['order' => $order, 'key' => $keyId, 'payment_for' => $payment_for, 'request_id' => $request_id, 'user' => $user, 'amount'=>$request->input('amount'), 'currency' => $currency]);
+        return view('Razorpay.razorpay', ['order' => $order, 'key' => $keyId, 'payment_for' => $payment_for, 'request_id' => $request_id, 'user' => $user, 'amount'=>$request->input('amount'), 'currency' => $currency, 'plan_id' => $plan_id,]);
     }
 
 
@@ -105,7 +108,12 @@ class RazorPayController extends Controller
 // dd(request()->all());
 
 
-        $web_booking_value = 0;
+        $web_booking_value=0;
+        $amount = $request->amount;
+        $payment_for = $request->payment_for;
+        $request_id = $request->request_id ?? " ";
+        $user_id = $request->user_id;
+
 
        $payment_for = request()->input('payment_for');
 

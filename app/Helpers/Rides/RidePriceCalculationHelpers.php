@@ -53,7 +53,6 @@ trait RidePriceCalculationHelpers
             $base_distance = $eta_detail->base_distance;
             $price_per_distance = $eta_detail->price_per_distance;
             $price_per_time = $eta_detail->price_per_time;
-            $price_per_distance = $eta_detail->price_per_distance;
             $is_surge_applied = $request_detail->is_surge_applied;
 
             goto endCalculation;
@@ -61,18 +60,18 @@ trait RidePriceCalculationHelpers
         // Pricing Parameters
         $price_per_distance = $type_prices->price_per_distance;
 
-        // $ride_setting_distance = (integer)get_settings('minimum_trip_distane');
 
-        // $dropoff_distance_in_meters = request()->distance;
+        if(request()->has('shared_ride') || ($request_detail && $request_detail->shared_ride)){
+            $price_per_distance = $zone_type->shared_price_per_distance;
 
-        // $distance = $dropoff_distance_in_meters / 1000;
+        }
 
-        if(request()->has('rental_pack_id')){
+        if(request()->has('rental_pack_id') || ($request_detail && $request_detail->is_rental)){
             $price_per_distance = $type_prices->distance_price_per_km;
 
         }
 
-        if(request()->has('is_out_station') && request()->is_out_station){
+        if((request()->has('is_out_station') && request()->is_out_station) || ($request_detail && $request_detail->is_out_station)){
             // Log::info("Driver True");
             $price_per_distance = $type_prices->outstation_price_per_distance;
 
@@ -89,13 +88,18 @@ trait RidePriceCalculationHelpers
 
         $base_distance = (double) $type_prices->base_distance;
 
-        if(request()->has('is_out_station') && request()->is_out_station){
+        if(request()->has('shared_ride') || ($request_detail && $request_detail->shared_ride)){
+            $base_distance = 0;
+
+        }
+
+        if((request()->has('is_out_station') && request()->is_out_station) || ($request_detail && $request_detail->is_out_station)){
             
             $base_distance = (double) $type_prices->outstation_base_distance;
 
         }
 
-        if(request()->has('rental_pack_id')){
+        if(request()->has('rental_pack_id') || ($request_detail && $request_detail->is_rental)){
             $base_distance = (double) $type_prices->free_distance;
 
         }
@@ -147,23 +151,39 @@ trait RidePriceCalculationHelpers
          
         $base_price = $type_prices->base_price;
 
-        if(request()->has('is_out_station') && request()->is_out_station){
+        if((request()->has('is_out_station') && request()->is_out_station) || ($request_detail && $request_detail->is_out_station)){
             // Log::info("Driver True");
             $base_price = $type_prices->outstation_base_price;
 
         }
+
+        if(request()->has('shared_ride') || ($request_detail && $request_detail->shared_ride)){
+            $base_price = $zone_type->price_per_seat;
+            if($request_detail){
+                $base_price *= $request_detail->seats_taken;
+            }else{
+                $base_price *= request()->seats_taken;
+            }
+
+        }
+
          // Time price
         $price_per_time = (double)$type_prices->price_per_time;
         
-        if(request()->has('is_out_station') && request()->is_out_station){
+        if((request()->has('is_out_station') && request()->is_out_station) || ($request_detail && $request_detail->is_out_station)){
             $price_per_time = $type_prices->outstation_price_per_time;
             // Log::info("Driver True");
    
-           }
+        }
+
+        if(request()->has('shared_ride') || ($request_detail && $request_detail->shared_ride)){
+            $price_per_time = 0;
+
+        }
 
 
 
-        if(request()->has('rental_pack_id')){
+        if(request()->has('rental_pack_id') || ($request_detail && $request_detail->is_rental)){
             $price_per_time = (double) $type_prices->time_price_per_min;
 
         }
@@ -234,7 +254,12 @@ trait RidePriceCalculationHelpers
             if ($coupon_detail->minimum_trip_amount <= $sub_total) {
                 $discount_amount = $sub_total * ($coupon_detail->discount_percent/100);
                 if ($coupon_detail->maximum_discount_amount>0 && $discount_amount > $coupon_detail->maximum_discount_amount) {
-                    $discount_amount = $coupon_detail->maximum_discount_amount;
+                    if ($coupon_detail->available_balance > $coupon_detail->maximum_discount_amount || $coupon_detail->available_balance == 0) {
+                        $discount_amount = $coupon_detail->maximum_discount_amount;
+                    }                                                            
+                    else{ 
+                        $discount_amount = $coupon_detail->available_balance;
+                    } 
                 }
 
                 $coupon_applied_sub_total = $sub_total - $discount_amount;
@@ -289,6 +314,16 @@ trait RidePriceCalculationHelpers
             }
 
 
+        }else{
+            
+            $cancellation_fee = RequestCancellationFee::where('user_id',auth()->user()->id)->where('is_paid',0)->sum('cancellation_fee');
+
+            $cancellation_fee = round($cancellation_fee,2);
+
+            if($is_round){
+                $cancellation_fee = ceil($cancellation_fee);
+            }
+            $sub_total += $cancellation_fee;
         }
 
         
@@ -331,6 +366,10 @@ trait RidePriceCalculationHelpers
 
         $driver_commision = $sub_total;
 
+        Log::info([
+            'driver commision' => $driver_commision,
+        ]);
+
         $sub_total = $admin_commision_and_tax['sub_total'];
 
         $sub_total += $preference_total;
@@ -338,7 +377,7 @@ trait RidePriceCalculationHelpers
         if($driver && $driver->owner_id != NULL){
 
             $admin_commission_type_for_driver = $zone_type->admin_commission_type_for_owner ?? 0;
-            $service_fee_for_driver = $zone_type->admin_commission_for_owner ?? 0;
+            $service_fee_for_driver = $zone_type->admin_commission_from_driver ?? 0;
         }else {
             $admin_commission_type_for_driver = $zone_type->admin_commission_type_from_driver ?? 0;
             $service_fee_for_driver = $zone_type->admin_commission_from_driver ?? 0;
@@ -364,7 +403,7 @@ trait RidePriceCalculationHelpers
         $driver_commision -= $admin_commission_from_driver;
 
 
-        if($request_detail && $request_detail->is_bid_ride){
+        if($request_detail && ($request_detail->is_bid_ride|| $request_detail->is_trip_meter)){
             $driver_commision -= $admin_commision_with_tax;
         }
         // Driver Commissions Ends Here
@@ -542,29 +581,29 @@ trait RidePriceCalculationHelpers
                 $sub_total = $sub_total - $discount_amount;
             }
         }
-        $zone_type = $request_detail->zoneType;
 
-        // Get service tax percentage from settings
-        $tax_percent = $zone_type->service_tax;
-        $tax_amount = ($sub_total * ($tax_percent / 100));
+        // get the Tax and Commission Excempt Subtotal
+        $driver = auth()->user()->driver;
+
+        $sub_total = $this->calculateRentalPrices($sub_total,$zone_type_price, $driver);
+
+
 
         // Get Admin Commision
-        $admin_commision_type = $zone_type_price->zoneType->admin_commision_type;
-        $service_fee = $zone_type_price->zoneType->admin_commision;
-        $tax_percent = $zone_type_price->zoneType->service_tax; 
+        $admin_commision_type = $zone_type_price->admin_commission_type;
+        $service_fee = $zone_type_price->admin_commission;
+        $tax_percent = $zone_type_price->service_tax; 
         $tax_amount = ($sub_total * ($tax_percent / 100));
 
-        $driver = auth()->user()->driver;
 
 
 
         if($driver && $driver->owner_id != NULL){
-
-            $admin_commission_type_for_driver = $zone_type->admin_commission_type_for_owner ?? 0;
-            $service_fee_for_driver = $zone_type->admin_commission_for_owner ?? 0;
+            $admin_commission_type_for_driver = $zone_type_price->admin_commission_type_from_owner ?? 0;
+            $service_fee_for_driver = $zone_type_price->admin_commission_from_owner ?? 0;
         }else {
-            $admin_commission_type_for_driver = $zone_type->admin_commission_type_from_driver ?? 0;
-            $service_fee_for_driver = $zone_type->admin_commission_from_driver ?? 0;
+            $admin_commission_type_for_driver = $zone_type_price->admin_commission_type_from_driver ?? 0;
+            $service_fee_for_driver = $zone_type_price->admin_commission_from_driver ?? 0;
         }
         
         if($admin_commision_type==1){
@@ -604,12 +643,17 @@ trait RidePriceCalculationHelpers
             $admin_commission_from_driver = $service_fee_for_driver;
 
         }
-        $driver_commision -= $admin_commission_from_driver;
+
+        Log::info([
+            'driver commision' => $admin_commission_from_driver,
+            'subtotal' => $driver_commision,
+        ]);
 
         // Total Amount
-        $total_amount = $sub_total + $admin_commision_with_tax;
         $admin_commision_with_tax += $admin_commission_from_driver;
+        $total_amount = $sub_total + $admin_commision_with_tax;      
 
+        //  $driver_commision -= $admin_commision_with_tax;
         return $result = [
         'base_price'=>$base_price,
         'base_distance'=>$zone_type_price->free_distance,
@@ -658,4 +702,41 @@ trait RidePriceCalculationHelpers
 
     }
 
+    protected function calculateRentalPrices($rental_total,$package_price,$driver) {
+        $subtotal = 0;
+        $fixed_charges = 0;
+        $percentage_charges = 100 + ($package_price->service_tax ?? 0); // base price + service tax
+
+         // Commission from user
+        if($package_price->admin_commission_type == 1){
+            $percentage_charges += $package_price->admin_commission;
+        }else{
+            $fixed_charges += $package_price->admin_commission;
+        }
+         // Commission from driver/owner
+        if($driver && $driver->owner_id != NULL){
+            if($package_price->admin_commission_type_from_owner == 1){
+                $percentage_charges += $package_price->admin_commission_from_owner;
+            }else{
+                $fixed_charges += $package_price->admin_commission_from_owner;
+            }
+        }else {
+            if($package_price->admin_commission_type_from_driver == 1){
+                $percentage_charges += $package_price->admin_commission_from_driver;
+            }else{
+                $fixed_charges += $package_price->admin_commission_from_driver;
+            }
+        }
+        
+
+        // Fixed commission are simply added to the subtotal to get the final total
+        if($fixed_charges > 0){
+            $rental_total -= $fixed_charges;
+        }
+        
+        // Original subtotal if the commissions include percentage
+        $subtotal = ($rental_total * 100 / $percentage_charges) ?? 0;
+
+        return $subtotal;
+    }
 }

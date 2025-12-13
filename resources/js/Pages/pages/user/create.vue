@@ -82,10 +82,10 @@ export default {
         });
 
 
-        if(props.app_for == "demo"){
-            form.mobile = "**********";
-            form.email = "**********";
-        }
+        // if(props.app_for == "demo"){
+        //     form.mobile = "**********";
+        //     form.email = "**********";
+        // }
         const validateprofilePictureSize = () => {
             const fileInput = document.getElementById('profilePictureInput');
             if (fileInput && fileInput.files && fileInput.files.length > 0) {

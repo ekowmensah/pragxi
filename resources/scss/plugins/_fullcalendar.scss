@@ -156,6 +156,10 @@
         background: lighten($gray-200, 2%);
     }
 }
+.fc-popover{    
+    max-height: 408px !important;
+    overflow-y: auto !important;
+}
 
 .fc-button {
     background: var(--#{$prefix}secondary-bg);

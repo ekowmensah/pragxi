@@ -166,8 +166,15 @@ const TOGGLE_MAIL_TEMPLATE = 'toggle-mail-template';
     const MANAGE_DRIVER_BANK_INFO = 'manage-driver-bank-info';
     const TOGGLE_BANK_INFO = 'toggle-bank-info';
 
-    //loyalty-rewards
+//loyalty-rewards
     const LOYALTY_REWARDS = 'loyalty-rewards';
+
+/* Referral Management */
+    
+    const REFERRAL_DASHBOARD_VIEW = 'referral-dashboard-view';  
+    const DRIVER_REFERRAL_SETTINGS_VIEW = 'driver-referral-settings-view';
+    const REFERRAL_TRANSLATION_VIEW = 'referral-transaltion-view';
+
 
 /* Admin  */
     const ADMIN_MANAGEMENT = 'admin-management';
@@ -280,6 +287,7 @@ const TOGGLE_MAIL_TEMPLATE = 'toggle-mail-template';
  const TOGGLE_ONBOARDING = 'toggle_onboarding';
  const EDIT_ONBOARDING = 'edit_onboarding';
  
+ 
     //Country
     const MANAGE_COUNTRY = 'manage-country';
     const DELETE_COUNTRY = 'delete-country';
@@ -385,6 +393,12 @@ const DISPATHCER_ONGOING_REQUEST_ASSIGN = 'dispatcher-ongoing-request-assign';
 const DISPATHCER_RIDE_REQUEST_CANCEL = 'dispatcher-ride-request-cancel';
 const DISPATHCER_ONGOING_REQUEST_CANCEL = 'dispatcher-ongoing-request-cancel';
 
+const DISPATHCER_SCHEDULED_RIDES = 'dispatcher-scheduled-rides';
+const DISPATHCER_REQUEST_ENQUIRY = 'dispatcher-request-enquiry';
+const DISPATHCER_REQUEST_ENQUIRY_BOOKING = 'dispatcher-request-enquiry-booking';
+const DISPATHCER_REQUEST_ENQUIRY_CANCEL = 'dispatcher-request-enquiry-cancel';
+const DISPATHCER_CHAT = 'dispatcher-chat';
+
     // Ariport Slugs
     const VIEW_AIRPORT = 'view-airport';
     const ADD_AIRPORT = 'Add-Airport';
@@ -428,5 +442,11 @@ const DISPATHCER_ONGOING_REQUEST_CANCEL = 'dispatcher-ongoing-request-cancel';
     const DRIVER_UPLOAD_BULK_FILE = 'driver_upload_bulk_file';
     const DRIVER_DOWNLOAD_BULK_FILE = 'driver_download_bulk_file';
     const DRIVER_REUPLOAD_BULK_FILE = 'driver_reupload_bulk_file';
+
+    // addons
+    const ADDONS = 'addons';
+    const DISPATCHER_ADDONS = 'dispathcer_addons';
+
+    const OWNER_BOOKING = 'owner-booking';
 
 }

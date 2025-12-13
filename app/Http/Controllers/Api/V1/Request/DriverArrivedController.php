@@ -13,6 +13,7 @@ use App\Jobs\Notifications\AndroidPushNotification;
 use App\Transformers\Requests\TripRequestTransformer;
 use App\Jobs\Notifications\SendPushNotification;
 use Kreait\Firebase\Contract\Database;
+use Log;
 
 /**
  * @group Driver-trips-apis

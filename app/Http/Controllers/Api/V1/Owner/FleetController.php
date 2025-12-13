@@ -402,4 +402,216 @@ class FleetController extends BaseController
     }
 
 
+    /**
+    * List Fleets
+    * @group Fleet-Owner-apis
+    * @return \Illuminate\Http\JsonResponse
+    * @response
+    * {
+    *       "success": true,
+    *       "message": "fleet_listed",
+    *       "data": [
+    *           {
+    *               "id": "343efadd-a67a-4a56-955e-402a79ca321d",
+    *               "owner_id": 39,
+    *               "driver_id": null,
+    *               "driver_name": null,
+    *               "license_number": "TN 35 W 5486",
+    *               "vehicle_type": "Sedan",
+    *               "brand": "Suxuki",
+    *               "model": "Swift",
+    *               "approve": 0,
+    *               "car_color": "White",
+    *               "type_icon": "http://localhost/new_vue_tagxi/public/storage/uploads/types/images/VrD7TsjDJgx2ypg3QadEGfvvAr15yzShsygQXpTo.jpeg",
+    *               "status": "waiting",
+    *               "total_earnings": 0,
+    *               "total_driver_earnings": 0,
+    *               "total_admin_earnings": 0,
+    *               "total_trips": 0,
+    *               "completed_requests": 0,
+    *               "average_user_rating": 0,
+    *               "driverDetail": null
+    *           }
+    *       ]
+    * }
+    */
+    public function driverIndex()
+    {
+        $driver = auth()->user()->driver;
+        if(!$driver || $driver->owner_id){
+            $this->throwAuthorizationException();
+        }
+
+        $fleets = Fleet::where('driver_id',$driver->id)->get();
+
+        $result = fractal($fleets, new FleetTransformer);
+
+
+        return $this->respondSuccess($result,'fleet_listed');
+    }
+
+    /**
+     * Store Fleets
+     * 
+     * @bodyParam vehicle_type integer required The ID of the vehicle type. Example: 1
+     * @bodyParam car_color string required The color of the car. Example: "Red"
+     * @bodyParam car_make integer optional The ID of the car make (brand). Example: 10
+     * @bodyParam car_model integer optional The ID of the car model. Example: 20
+     * @bodyParam custom_make string optional A custom car make if not listed in predefined options. Example: "CustomBrand"
+     * @bodyParam custom_model string optional A custom car model if not listed in predefined options. Example: "CustomModelX"
+     * @bodyParam vehicle_year string optional A vehicle year. Example: "2013"
+     * @bodyParam car_number string required The license plate number of the car. Example: "ABC-1234"
+     * 
+     * @response
+     * {
+     *     "success": true,
+     *     "message": "success",
+     * }
+     * */
+    public function storeDriverFleet(Request $request){
+
+        $driver = auth()->user()->driver;
+        if(!$driver || $driver->owner_id){
+            $this->throwAuthorizationException();
+        }
+
+        $created_params = $request->only(['vehicle_type','car_color']);
+
+        $created_params['brand'] = $request->car_make;
+        $created_params['model'] = $request->car_model;
+        $created_params['custom_make']=$request->custom_make;
+        $created_params['custom_model']=$request->custom_model;
+        $created_params['license_number'] = $request->car_number;
+        $created_params['vehicle_year'] = $request->vehicle_year;
+        $created_params['driver_id'] = $driver->id;
+
+        $fleet = $this->fleet->create($created_params);
+
+        return $this->respondSuccess();
+    }
+
+
+     /**
+     * update Fleets
+     * 
+     * @bodyParam vehicle_type integer required The ID of the vehicle type. Example: 1
+     * @bodyParam car_color string required The color of the car. Example: "Red"
+     * @bodyParam car_make integer optional The ID of the car make (brand). Example: 10
+     * @bodyParam car_model integer optional The ID of the car model. Example: 20
+     * @bodyParam custom_make string optional A custom car make if not listed in predefined options. Example: "CustomBrand"
+     * @bodyParam custom_model string optional A custom car model if not listed in predefined options. Example: "CustomModelX"
+     * @bodyParam vehicle_year string optional A vehicle year. Example: "2013"
+     * @bodyParam car_number string required The license plate number of the car. Example: "ABC-1234"
+     * 
+     * @response
+     * {
+     *     "success": true,
+     *     "message": "success",
+     * }
+     * */
+    public function updateDriverFleet(Fleet $fleet, Request $request){
+
+        $driver = auth()->user()->driver;
+        if(!$driver || $driver->owner_id){
+            $this->throwAuthorizationException();
+        }
+
+        $updated_params = $request->only(['vehicle_type','car_color']);
+
+        $updated_params['brand'] = $request->car_make;
+        $updated_params['model'] = $request->car_model;
+        $updated_params['custom_make']=$request->custom_make;
+        $updated_params['custom_model']=$request->custom_model;
+        $updated_params['license_number'] = $request->car_number;
+        $updated_params['vehicle_year'] = $request->vehicle_year;
+        $updated_params['driver_id'] = $driver->id;
+
+        $fleet = $fleet->update($updated_params);
+
+         return $this->respondSuccess();
+    }
+
+
+     /**
+     * update Fleets
+     * 
+     * @bodyParam vehicle_type integer required The ID of the vehicle type. Example: 1
+     * @bodyParam car_color string required The color of the car. Example: "Red"
+     * @bodyParam car_make integer optional The ID of the car make (brand). Example: 10
+     * @bodyParam car_model integer optional The ID of the car model. Example: 20
+     * @bodyParam custom_make string optional A custom car make if not listed in predefined options. Example: "CustomBrand"
+     * @bodyParam custom_model string optional A custom car model if not listed in predefined options. Example: "CustomModelX"
+     * @bodyParam vehicle_year string optional A vehicle year. Example: "2013"
+     * @bodyParam car_number string required The license plate number of the car. Example: "ABC-1234"
+     * 
+     * @response
+     * {
+     *     "success": true,
+     *     "message": "success",
+     * }
+     * */
+    public function deleteFleet(Fleet $fleet, Request $request){
+
+        if(access()->hasRole('driver')){
+            $driver = auth()->user()->driver;
+
+            if($driver->owner_id){
+                $this->throwAuthorizationException();
+            }
+
+        }elseif(access()->hasRole('owner')){
+            $driver = $fleet->driverDetail;
+        }else{
+            $this->throwAuthorizationException();
+
+        }
+
+        if($driver && $driver->fleet_id == $fleet->id){
+            Driver::where('id',$driver->id)->update(['fleet_id'=>null]);
+            if($driver->owner_id){
+                $this->database->getReference('drivers/driver_'.$driver->id)->update(['fleet_changed'=>0,'updated_at'=> Database::SERVER_TIMESTAMP]);
+            }
+        }
+        $fleet = $fleet->delete();
+
+         return $this->respondSuccess();
+    }
+    /**
+     * Store Fleets
+     * 
+     * @bodyParam vehicle_type integer required The ID of the vehicle type. Example: 1
+     * @bodyParam car_color string required The color of the car. Example: "Red"
+     * @bodyParam car_make integer optional The ID of the car make (brand). Example: 10
+     * @bodyParam car_model integer optional The ID of the car model. Example: 20
+     * @bodyParam custom_make string optional A custom car make if not listed in predefined options. Example: "CustomBrand"
+     * @bodyParam custom_model string optional A custom car model if not listed in predefined options. Example: "CustomModelX"
+     * @bodyParam vehicle_year string optional A vehicle year. Example: "2013"
+     * @bodyParam car_number string required The license plate number of the car. Example: "ABC-1234"
+     * 
+     * @response
+     * {
+     *     "success": true,
+     *     "message": "success",
+     * }
+     * */
+    public function useDriverFleet(Request $request){
+
+        $driver = auth()->user()->driver;
+        if(!$driver || $driver->owner_id){
+            $this->throwAuthorizationException();
+        }
+        $request->validate(['fleet_id'=>"required"]);
+        $fleet = Fleet::where('approve',true)->where('id',$request->fleet_id)->where('driver_id',$driver->id)->first();
+        if(!$fleet){
+            $this->throwAuthorizationException();
+        }
+        Driver::where('id',$driver->id)->update(['fleet_id'=>$fleet->id,'driver_level_up_id'=>null]);
+        $driver->driverVehicleTypeDetail()->delete();
+
+        $driver->driverVehicleTypeDetail()->create(['vehicle_type' => $fleet->vehicle_type]);
+        
+
+        return $this->respondSuccess();
+    }
+
 }

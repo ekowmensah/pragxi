@@ -44,11 +44,12 @@ class CashfreeController extends Controller
         $payment_for = $request->input('payment_for');
         $user_id = (int)$request->input('user_id');
         $request_id = $request->input('request_id');
+        $plan_id = $request->input('plan_id');
 
         $user = User::find($user_id);
         $currency = $user->countryDetail->currency_code ?? "INR";
 
-        return view('cashfree.cashfree', compact('amount', 'payment_for', 'currency', 'user_id', 'user', 'request_id'));
+        return view('cashfree.cashfree', compact('amount', 'payment_for', 'currency', 'user_id', 'user', 'request_id','plan_id',));
     }
 
       public function store(Request $request)
@@ -63,6 +64,7 @@ class CashfreeController extends Controller
         $payment_for = $request->payment_for;
         $request_id = $request->request_id ?? " ";
         $user_id = $request->user_id;
+        $plan_id = $request->plan_id;
 
         $currency = $request->currency ?? "INR";
 
@@ -106,6 +108,7 @@ class CashfreeController extends Controller
                             'payment_for' => $payment_for,
                             'request_id' => $request_id,
                             'user_id' => $user_id,
+                            'plan_id' => $plan_id,
                         ]),
             ]
         ]);
@@ -124,8 +127,8 @@ class CashfreeController extends Controller
         curl_close($curl);
         $response = json_decode($resp, true);
 
-        if(isset($response->payment_link)){
-            return redirect()->to($response->payment_link);
+        if(isset($response['payment_link'])){
+            return redirect()->to($response['payment_link']);
         }else{
             return redirect()->route('failure');   
         }
@@ -224,7 +227,8 @@ class CashfreeController extends Controller
 
 
                     } elseif ($payment_for == 'subscription') {
-                        $plan = Subscription::find($request->input('plan_id'));
+                        $plan_id = $request->input('plan_id');
+                        $plan = Subscription::find($plan_id);
                         $user = User::find($user_id);
                         $params['transaction_id'] = str_random(6);
                         $driver_wallet = $user->driver->DriverWallet;
@@ -245,7 +249,7 @@ class CashfreeController extends Controller
                             'driver_id' => $driver->id,
                             'subscription_id' => $plan_id,
                             'amount' => $amount,
-                            'payment_opt' => request()->payment_opt,
+                            'payment_opt' => 0,
                             'expired_at' => $expire_at,
                         ];
                         $params['transaction_id'] = str_random(6);

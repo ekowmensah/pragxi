@@ -85,10 +85,10 @@ export default {
       alertMessage.value = "";
     };
 
-    if(props.app_for == "demo"){
-        form.mobile = "**********";
-        form.email = "**********";
-    }
+    // if(props.app_for == "demo"){
+    //     form.mobile = "**********";
+    //     form.email = "**********";
+    // }
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);

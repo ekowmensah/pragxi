@@ -25,6 +25,8 @@ Route::prefix('owner')->namespace('Owner')->middleware(['auth:sanctum','throttle
         Route::get('list-drivers','FleetController@listDrivers');
         Route::post('assign-driver/{fleet}','FleetController@assignDriver');
         Route::post('add-fleet','FleetController@storeFleet');
+        Route::post('update-fleet/{fleet}','FleetController@updateFleet');
+        Route::post('delete-fleet/{fleet}','FleetController@deleteFleet');
         Route::post('add-drivers','FleetDriversController@addDriver');
         Route::get('delete-driver/{driver}','FleetDriversController@deleteDriver');
 
